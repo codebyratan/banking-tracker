@@ -98,8 +98,8 @@
   <!-- Header -->
   <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <!-- Brand -->
-      <div class="flex items-center gap-3 min-w-0">
+      <!-- Brand (click to go Home / Dashboard) -->
+      <button type="button" onclick="switchTab('dashboard'); window.scrollTo({ top: 0, behavior: 'smooth' });" class="flex items-center gap-3 min-w-0 text-left rounded-xl hover:opacity-85 focus:outline-none focus:ring-2 focus:ring-brand-500/40 transition cursor-pointer" title="Go to Dashboard">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
         </div>
@@ -107,7 +107,7 @@
           <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">Banking Prep 2027</h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">Target: SBI PO 2027</p>
         </div>
-      </div>
+      </button>
 
       <!-- Right Actions -->
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
@@ -494,13 +494,24 @@
         </button>
       </div>
 
-      <!-- Subject Filter Pills -->
-      <div class="flex flex-wrap gap-2">
-        <button onclick="filterResources('All')" data-res-filter="All" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white transition">All Subjects</button>
-        <button onclick="filterResources('Quant')" data-res-filter="Quant" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-brand-500 transition">Quant</button>
-        <button onclick="filterResources('Reasoning')" data-res-filter="Reasoning" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-brand-500 transition">Reasoning</button>
-        <button onclick="filterResources('English')" data-res-filter="English" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-brand-500 transition">English</button>
-        <button onclick="filterResources('GA & CA')" data-res-filter="GA & CA" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-brand-500 transition">GA & CA</button>
+      <!-- Subject Filter Pills & Search -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterResources('All')" data-res-filter="All" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white transition">All Subjects</button>
+          <button onclick="filterResources('Quant')" data-res-filter="Quant" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-brand-500 transition">Quant</button>
+          <button onclick="filterResources('Reasoning')" data-res-filter="Reasoning" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-brand-500 transition">Reasoning</button>
+          <button onclick="filterResources('English')" data-res-filter="English" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-brand-500 transition">English</button>
+          <button onclick="filterResources('GA & CA')" data-res-filter="GA & CA" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-brand-500 transition">GA & CA</button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="relative w-full sm:w-72 shrink-0">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
+          <input type="text" id="res-search-input" oninput="handleResourceSearch(this.value)" placeholder="Search topic, teacher, notes..." class="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+          <button type="button" id="res-search-clear" onclick="clearResourceSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5" title="Clear search">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
       </div>
 
       <!-- Resources Grid -->
@@ -785,6 +796,7 @@
       resources: [],    // { id, subject, teacher, title, url, status, notes }
       mocks: [],        // { id, name, date, type, subject, platform, score, maxScore, percentile, accuracy, timeTaken }
       resFilter: 'All',
+      resSearch: '',
       theme: localStorage.getItem('bp27_theme') || 'light',
       lastError: null
     };
@@ -1513,6 +1525,24 @@
       renderResources();
     };
 
+    window.handleResourceSearch = (val) => {
+      state.resSearch = val || '';
+      const clearBtn = document.getElementById('res-search-clear');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', state.resSearch.length === 0);
+      }
+      renderResources();
+    };
+
+    window.clearResourceSearch = () => {
+      const input = document.getElementById('res-search-input');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      window.handleResourceSearch('');
+    };
+
     window.openResourceModal = (resId = null) => {
       const form = document.getElementById('resource-form');
       form.reset();
@@ -1602,12 +1632,25 @@
 
     function renderResources() {
       const grid = document.getElementById('resources-grid');
-      const items = state.resFilter === 'All'
+      const query = (state.resSearch || '').trim().toLowerCase();
+      let items = state.resFilter === 'All'
         ? state.resources
         : state.resources.filter(r => r.subject === state.resFilter);
 
+      if (query) {
+        items = items.filter(r =>
+          (r.title || '').toLowerCase().includes(query) ||
+          (r.teacher || '').toLowerCase().includes(query) ||
+          (r.subject || '').toLowerCase().includes(query) ||
+          (r.notes || '').toLowerCase().includes(query) ||
+          (r.status || '').toLowerCase().includes(query)
+        );
+      }
+
       if (items.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 text-sm">No resources added for this subject yet.</div>`;
+        grid.innerHTML = query
+          ? `<div class="col-span-full text-center py-12 text-slate-400 text-sm">No resources matched "<span class="font-semibold text-slate-600 dark:text-slate-200">${escapeHtml(state.resSearch.trim())}</span>".</div>`
+          : `<div class="col-span-full text-center py-12 text-slate-400 text-sm">No resources added for this subject yet.</div>`;
         return;
       }
 

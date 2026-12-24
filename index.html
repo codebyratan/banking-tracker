@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banking Prep 2027 Tracker — SBI PO</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js for clean interactive charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    /* Smooth theme & card transitions */
+    html, body {
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .card {
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100,116,139,0.55); }
+    /* Modal backdrop fade */
+    .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); }
+    /* Hide scrollbar for tab strip on mobile */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (replaces alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
+      <h3 id="confirm-title" class="text-lg font-bold text-slate-900 dark:text-white">Confirm Action</h3>
+      <p id="confirm-message" class="mt-2 text-sm text-slate-600 dark:text-slate-400">Are you sure?</p>
+      <div class="mt-6 flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition">Cancel</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Data Modal -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Export Backup</h3>
+        <button onclick="closeExportModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Download a backup copy of your study logs, attendance, resources, and mock tests.</p>
+      <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button onclick="exportData('json')" class="flex flex-col items-center gap-2 p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-brand-500 hover:bg-brand-50 dark:hover:bg-brand-500/10 transition">
+          <svg class="w-7 h-7 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span class="font-semibold text-sm">Full Backup (.JSON)</span>
+          <span class="text-xs text-slate-500">All data combined</span>
+        </button>
+        <button onclick="exportData('csv')" class="flex flex-col items-center gap-2 p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition">
+          <svg class="w-7 h-7 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span class="font-semibold text-sm">Mock Tests (.CSV)</span>
+          <span class="text-xs text-slate-500">For Excel / Sheets</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">Banking Prep 2027</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">Target: SBI PO 2027</p>
+        </div>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Cloud Sync Status Pill -->
+        <button id="sync-status" onclick="openAuthInfo()" class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-brand-400 transition shrink-0" title="Cloud Sync Status">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
+          <span id="sync-text" class="max-w-[84px] sm:max-w-none truncate">Connecting...</span>
+        </button>
+
+        <!-- Export Button -->
+        <button onclick="openExportModal()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition" title="Export Backup (JSON/CSV)">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" onclick="toggleTheme()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition" title="Toggle Light / Dark Mode">
+          <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="theme-icon-moon" class="w-4 h-4 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+
+        <!-- Auth Info Button -->
+        <button id="auth-btn" onclick="openAuthInfo()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition shadow-sm shrink-0">
+          <img id="auth-avatar" src="" alt="" class="w-4 h-4 rounded-full hidden object-cover" />
+          <svg id="auth-default-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span id="auth-btn-label" class="whitespace-nowrap">Sign in</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-1 overflow-x-auto no-scrollbar border-t border-slate-100 dark:border-slate-800/60">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-brand-600 text-brand-600 dark:text-brand-400 whitespace-nowrap flex items-center gap-2 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+        Dashboard
+      </button>
+      <button onclick="switchTab('schedule')" data-tab="schedule" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-2 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Daily Routine (8h)
+      </button>
+      <button onclick="switchTab('resources')" data-tab="resources" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-2 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        Subjects & Resources
+      </button>
+      <button onclick="switchTab('mocks')" data-tab="mocks" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-2 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        Mock Tests
+      </button>
+    </nav>
+  </header>
+
+  <!-- Account / Sync Info Modal -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Cloud Sync Account</h3>
+        <button onclick="closeAuthInfo()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Error / Warning Banner -->
+      <div id="auth-error-box" class="hidden mt-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-700 dark:text-rose-300 leading-relaxed"></div>
+
+      <!-- Signed Out View -->
+      <div id="auth-signed-out-view" class="mt-4 space-y-4">
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+          <p class="text-sm font-semibold text-slate-800 dark:text-slate-100">Sync mobile & laptop automatically</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            Sign in with the same Google account on both your mobile and laptop to sync your daily routine, attendance streaks, resources, and mock tests in real time.
+          </p>
+        </div>
+        <button id="google-signin-btn" onclick="signInWithGoogle()" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-sm font-semibold transition shadow-sm flex items-center justify-center gap-2.5">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+        <p class="text-[11px] text-center text-slate-400 dark:text-slate-500">
+          Without signing in, data is saved locally only on this browser/device.
+        </p>
+      </div>
+
+      <!-- Signed In View -->
+      <div id="auth-signed-in-view" class="hidden mt-4 space-y-4">
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center gap-3">
+          <img id="modal-user-avatar" src="" alt="" class="w-10 h-10 rounded-full object-cover bg-indigo-100 hidden" />
+          <div class="min-w-0 flex-1">
+            <p id="modal-user-name" class="text-sm font-bold text-slate-900 dark:text-white truncate">Signed in</p>
+            <p id="modal-user-email" class="text-xs text-slate-500 dark:text-slate-400 truncate"></p>
+          </div>
+          <span id="modal-sync-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 shrink-0">Active</span>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5">
+          <p class="text-[11px] uppercase font-semibold tracking-wider text-slate-500 dark:text-slate-400">Your Sync User ID</p>
+          <p id="user-id-display" class="text-xs font-mono break-all text-slate-800 dark:text-slate-200 select-all">—</p>
+          <button onclick="copyUserId()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline pt-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            Copy User ID
+          </button>
+        </div>
+
+        <!-- Optional one-click local guest data migration -->
+        <div id="migrate-local-box" class="hidden p-3.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 space-y-2">
+          <p class="text-xs font-semibold text-amber-800 dark:text-amber-200">Local device data found</p>
+          <p class="text-[11px] text-amber-700 dark:text-amber-300">Upload the tasks, attendance, resources, or mocks saved on this device before signing in to your Google account.</p>
+          <button onclick="migrateLocalToCloud()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white transition">Upload Local Data to Cloud</button>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <button onclick="signOutUser()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition">Sign Out</button>
+          <button onclick="closeAuthInfo()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white transition">Done</button>
+        </div>
+      </div>
+
+      <div id="auth-modal-footer-out" class="mt-4 flex justify-end">
+        <button onclick="closeAuthInfo()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="space-y-6">
+      <!-- Top Hero Strip: Streak + Attendance + Today's Target -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Streak & Attendance Card -->
+        <div class="card bg-gradient-to-br from-indigo-600 via-brand-600 to-violet-700 text-white rounded-2xl p-6 shadow-md flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-indigo-100 text-xs font-semibold uppercase tracking-wider">Study Streak</p>
+              <div class="mt-1 flex items-baseline gap-2">
+                <span id="dash-streak" class="text-4xl font-extrabold tracking-tight">0</span>
+                <span class="text-indigo-100 text-sm font-medium">days</span>
+              </div>
+              <p id="dash-total-days" class="mt-1 text-xs text-indigo-100/90">Total present days: 0</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center text-2xl">
+              🔥
+            </div>
+          </div>
+          <div class="mt-5 flex items-center justify-between gap-3">
+            <button id="attendance-btn" onclick="toggleTodayAttendance()" class="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-50 transition shadow-sm flex items-center justify-center gap-2">
+              <span id="attendance-btn-text">Mark Today Present</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Today's Target Hours Card -->
+        <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Today's Study Progress</p>
+              <span id="dash-today-date" class="text-xs font-medium text-slate-400">Today</span>
+            </div>
+            <div class="mt-2 flex items-baseline justify-between">
+              <div class="flex items-baseline gap-1.5">
+                <span id="dash-today-hours" class="text-3xl font-extrabold text-slate-900 dark:text-white">0.0</span>
+                <span class="text-sm font-medium text-slate-500">/ 8.0 hrs</span>
+              </div>
+              <span id="dash-today-pct" class="text-sm font-bold text-brand-600 dark:text-brand-400">0%</span>
+            </div>
+            <!-- Progress Bar -->
+            <div class="mt-3 h-3 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div id="dash-today-bar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <!-- 3-Slot Breakdown pills -->
+          <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+            <div class="p-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/20">
+              <p class="text-[11px] font-medium text-amber-700 dark:text-amber-300">Morning</p>
+              <p id="dash-slot-morning" class="text-xs font-bold text-amber-900 dark:text-amber-200 mt-0.5">0 / 3h</p>
+            </div>
+            <div class="p-2 rounded-xl bg-sky-50 dark:bg-sky-500/10 border border-sky-100 dark:border-sky-500/20">
+              <p class="text-[11px] font-medium text-sky-700 dark:text-sky-300">Afternoon</p>
+              <p id="dash-slot-afternoon" class="text-xs font-bold text-sky-900 dark:text-sky-200 mt-0.5">0 / 2h</p>
+            </div>
+            <div class="p-2 rounded-xl bg-violet-50 dark:bg-violet-500/10 border border-violet-100 dark:border-violet-500/20">
+              <p class="text-[11px] font-medium text-violet-700 dark:text-violet-300">Evening</p>
+              <p id="dash-slot-evening" class="text-xs font-bold text-violet-900 dark:text-violet-200 mt-0.5">0 / 3h</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mock Test Quick Stats Card -->
+        <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mock Test Snapshot</p>
+            <button onclick="switchTab('mocks')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">View All →</button>
+          </div>
+          <div class="mt-3 grid grid-cols-3 gap-3">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+              <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Latest Score</p>
+              <p id="dash-mock-latest" class="text-lg font-extrabold mt-0.5">—</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+              <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Avg Accuracy</p>
+              <p id="dash-mock-accuracy" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">—</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+              <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Avg %ile</p>
+              <p id="dash-mock-percentile" class="text-lg font-extrabold text-brand-600 dark:text-brand-400 mt-0.5">—</p>
+            </div>
+          </div>
+          <div class="mt-4 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span id="dash-mock-count">0 tests logged</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-medium">Default: Guidely</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Chart + Subject Summary -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Weekly Hours Bar Chart -->
+        <div class="lg:col-span-2 card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold">Weekly Hours Studied</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Mon–Sun completed routine hours (Target: 8 hrs/day)</p>
+            </div>
+            <span id="dash-weekly-total" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+              Total: 0.0 hrs
+            </span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="weeklyChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Quick Subject & Resource Summary -->
+        <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold">Subjects Overview</h2>
+            <button onclick="switchTab('resources')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Manage →</button>
+          </div>
+          <div id="dash-subjects-list" class="space-y-3 flex-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DAILY ROUTINE (3 SLOTS) ==================== -->
+    <section id="tab-schedule" class="hidden space-y-6">
+      <!-- Date Picker & Summary Header -->
+      <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <label for="routine-date" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Routine Date:</label>
+          <input type="date" id="routine-date" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <button onclick="setRoutineToday()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Today</button>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="text-right">
+            <p class="text-[11px] uppercase font-semibold tracking-wider text-slate-500">Logged Hours</p>
+            <p id="routine-total-hours" class="text-lg font-extrabold text-brand-600 dark:text-brand-400">0.0 / 8.0 hrs</p>
+          </div>
+          <button onclick="addTaskModalOpen('morning')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition shadow-sm flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Add Task
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Slots Grid: Morning (3h), Afternoon (2h), Evening (3h) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Morning Slot -->
+        <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+          <div class="p-4 bg-amber-50/80 dark:bg-amber-500/10 border-b border-amber-100 dark:border-amber-500/20 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">🌅</span>
+              <div>
+                <h3 class="font-bold text-sm text-amber-900 dark:text-amber-200">Morning Session</h3>
+                <p class="text-xs text-amber-700 dark:text-amber-300/80">Target: 3 Hours</p>
+              </div>
+            </div>
+            <span id="slot-badge-morning" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-300 shadow-sm">0 / 3h</span>
+          </div>
+          <div id="tasks-morning" class="p-4 space-y-2.5 flex-1 min-h-[180px]"></div>
+          <div class="p-3 border-t border-slate-100 dark:border-slate-800">
+            <button onclick="addTaskModalOpen('morning')" class="w-full py-2 rounded-xl text-xs font-semibold border border-dashed border-slate-300 dark:border-slate-700 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400 transition">+ Add Morning Task</button>
+          </div>
+        </div>
+
+        <!-- Afternoon Slot -->
+        <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+          <div class="p-4 bg-sky-50/80 dark:bg-sky-500/10 border-b border-sky-100 dark:border-sky-500/20 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">☀️</span>
+              <div>
+                <h3 class="font-bold text-sm text-sky-900 dark:text-sky-200">Afternoon Session</h3>
+                <p class="text-xs text-sky-700 dark:text-sky-300/80">Target: 2 Hours</p>
+              </div>
+            </div>
+            <span id="slot-badge-afternoon" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 text-sky-700 dark:text-sky-300 shadow-sm">0 / 2h</span>
+          </div>
+          <div id="tasks-afternoon" class="p-4 space-y-2.5 flex-1 min-h-[180px]"></div>
+          <div class="p-3 border-t border-slate-100 dark:border-slate-800">
+            <button onclick="addTaskModalOpen('afternoon')" class="w-full py-2 rounded-xl text-xs font-semibold border border-dashed border-slate-300 dark:border-slate-700 hover:border-sky-400 hover:text-sky-600 dark:hover:text-sky-400 transition">+ Add Afternoon Task</button>
+          </div>
+        </div>
+
+        <!-- Evening Slot -->
+        <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+          <div class="p-4 bg-violet-50/80 dark:bg-violet-500/10 border-b border-violet-100 dark:border-violet-500/20 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">🌙</span>
+              <div>
+                <h3 class="font-bold text-sm text-violet-900 dark:text-violet-200">Evening Session</h3>
+                <p class="text-xs text-violet-700 dark:text-violet-300/80">Target: 3 Hours</p>
+              </div>
+            </div>
+            <span id="slot-badge-evening" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 text-violet-700 dark:text-violet-300 shadow-sm">0 / 3h</span>
+          </div>
+          <div id="tasks-evening" class="p-4 space-y-2.5 flex-1 min-h-[180px]"></div>
+          <div class="p-3 border-t border-slate-100 dark:border-slate-800">
+            <button onclick="addTaskModalOpen('evening')" class="w-full py-2 rounded-xl text-xs font-semibold border border-dashed border-slate-300 dark:border-slate-700 hover:border-violet-400 hover:text-violet-600 dark:hover:text-violet-400 transition">+ Add Evening Task</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Add Task Modal -->
+    <div id="task-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold">Add Daily Task</h3>
+          <button onclick="closeTaskModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <form id="task-form" onsubmit="handleSaveTask(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Task Title</label>
+            <input type="text" id="task-title" required placeholder="e.g., Arithmetic Revision - Ashish Arora" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Session Slot</label>
+              <select id="task-slot" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="morning">Morning (3h)</option>
+                <option value="afternoon">Afternoon (2h)</option>
+                <option value="evening">Evening (3h)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Duration (Hours)</label>
+              <input type="number" id="task-duration" step="0.25" min="0.25" max="6" value="1" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Subject</label>
+            <select id="task-subject" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="Quant">Quant</option>
+              <option value="Reasoning">Reasoning</option>
+              <option value="English">English</option>
+              <option value="GA & CA">GA & CA</option>
+              <option value="Mock Test">Mock Test</option>
+            </select>
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" onclick="closeTaskModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white transition">Save Task</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: SUBJECTS & RESOURCES ==================== -->
+    <section id="tab-resources" class="hidden space-y-6">
+      <!-- Top Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold tracking-tight">Subjects & Personal Resources</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Track your chosen teachers, playlists, PDFs, and topic progress.</p>
+        </div>
+        <button onclick="openResourceModal()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition shadow-sm inline-flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Add Resource / Topic
+        </button>
+      </div>
+
+      <!-- Subject Filter Pills -->
+      <div class="flex flex-wrap gap-2">
+        <button onclick="filterResources('All')" data-res-filter="All" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white transition">All Subjects</button>
+        <button onclick="filterResources('Quant')" data-res-filter="Quant" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-brand-500 transition">Quant</button>
+        <button onclick="filterResources('Reasoning')" data-res-filter="Reasoning" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-brand-500 transition">Reasoning</button>
+        <button onclick="filterResources('English')" data-res-filter="English" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-brand-500 transition">English</button>
+        <button onclick="filterResources('GA & CA')" data-res-filter="GA & CA" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-brand-500 transition">GA & CA</button>
+      </div>
+
+      <!-- Resources Grid -->
+      <div id="resources-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Add/Edit Resource Modal -->
+    <div id="resource-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 id="res-modal-title" class="text-lg font-bold">Add Resource / Topic</h3>
+          <button onclick="closeResourceModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <form id="resource-form" onsubmit="handleSaveResource(event)" class="space-y-4">
+          <input type="hidden" id="res-id" />
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Subject</label>
+              <select id="res-subject" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="Quant">Quant</option>
+                <option value="Reasoning">Reasoning</option>
+                <option value="English">English</option>
+                <option value="GA & CA">GA & CA</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Status</label>
+              <select id="res-status" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="Not Started">Not Started</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Revised">Revised</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Teacher / Source Name</label>
+            <input type="text" id="res-teacher" required placeholder="e.g., Ashish Arora" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Topic / Playlist Title</label>
+            <input type="text" id="res-title" required placeholder="e.g., Percentage & Ratio Foundation" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Link / URL (Optional)</label>
+            <input type="url" id="res-url" placeholder="https://youtube.com/..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Quick Notes</label>
+            <textarea id="res-notes" rows="2" placeholder="Important formulas, timestamps, or revision reminders..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" onclick="closeResourceModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white transition">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: MOCK TESTS ==================== -->
+    <section id="tab-mocks" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold tracking-tight">Mock Test Tracker</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Track Sectional & Full-Length Mocks from Guidely or any platform.</p>
+        </div>
+        <button onclick="openMockModal()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition shadow-sm inline-flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Log Mock Test
+        </button>
+      </div>
+
+      <!-- Trend Chart -->
+      <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <h3 class="text-base font-bold">Score % & Accuracy Trend</h3>
+          <div class="flex gap-2">
+            <select id="mock-filter-type" onchange="renderMocks()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium focus:outline-none">
+              <option value="All">All Types</option>
+              <option value="Full">Full-Length</option>
+              <option value="Sectional">Sectional</option>
+            </select>
+            <select id="mock-sort" onchange="renderMocks()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium focus:outline-none">
+              <option value="date-desc">Newest First</option>
+              <option value="date-asc">Oldest First</option>
+              <option value="score-desc">Highest Score %</option>
+              <option value="acc-desc">Highest Accuracy</option>
+            </select>
+          </div>
+        </div>
+        <div class="relative h-60 w-full">
+          <canvas id="mockTrendChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Mocks Table -->
+      <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs uppercase font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+              <tr>
+                <th class="px-4 py-3">Test Name</th>
+                <th class="px-4 py-3">Date</th>
+                <th class="px-4 py-3">Type</th>
+                <th class="px-4 py-3">Platform</th>
+                <th class="px-4 py-3 text-right">Score</th>
+                <th class="px-4 py-3 text-right">Percentile</th>
+                <th class="px-4 py-3 text-right">Accuracy</th>
+                <th class="px-4 py-3 text-right">Time</th>
+                <th class="px-4 py-3 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="mocks-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Log Mock Test Modal -->
+    <div id="mock-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold">Log Mock Test</h3>
+          <button onclick="closeMockModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <form id="mock-form" onsubmit="handleSaveMock(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Test Name</label>
+            <input type="text" id="mock-name" required placeholder="e.g., SBI PO Prelims Mock #1" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Date</label>
+              <input type="date" id="mock-date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Type</label>
+              <select id="mock-type" onchange="toggleMockSubjectField()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="Full">Full-Length</option>
+                <option value="Sectional">Sectional</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div id="mock-subject-wrap" class="hidden">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Subject</label>
+              <select id="mock-subject" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="Quant">Quant</option>
+                <option value="Reasoning">Reasoning</option>
+                <option value="English">English</option>
+                <option value="GA & CA">GA & CA</option>
+              </select>
+            </div>
+            <div class="col-span-2" id="mock-platform-wrap">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Platform (Default: Guidely)</label>
+              <input list="platform-options" id="mock-platform" value="Guidely" required placeholder="Type or select platform" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <datalist id="platform-options">
+                <option value="Guidely"></option>
+                <option value="Oliveboard"></option>
+                <option value="Testbook"></option>
+                <option value="PracticeMock"></option>
+                <option value="Adda247"></option>
+              </datalist>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Score</label>
+              <input type="number" step="0.25" id="mock-score" required placeholder="62.5" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Max Score</label>
+              <input type="number" step="0.25" id="mock-max" required value="100" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Percentile</label>
+              <input type="number" step="0.01" min="0" max="100" id="mock-percentile" required placeholder="88.5" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Accuracy %</label>
+              <input type="number" step="0.1" min="0" max="100" id="mock-accuracy" required placeholder="91.0" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Time Taken (minutes)</label>
+            <input type="number" min="1" id="mock-time" required value="60" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" onclick="closeMockModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white transition">Save Mock</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== STATE ====================
+    function formatLocalDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    const todayStr = () => formatLocalDate(new Date());
+
+    const GUEST_STORAGE_KEY = 'bp27_guest_data_v1';
+    const userCacheKey = (uid) => `bp27_cache_${uid}`;
+
+    function readLocalData(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeLocalData(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch (e) {
+        console.warn('localStorage save failed:', e);
+      }
+    }
+
+    function persistCurrentState() {
+      const payload = {
+        tasks: state.tasks,
+        attendance: state.attendance,
+        resources: state.resources,
+        mocks: state.mocks
+      };
+      if (state.user && state.userId) {
+        writeLocalData(userCacheKey(state.userId), payload);
+      } else {
+        writeLocalData(GUEST_STORAGE_KEY, payload);
+      }
+    }
+
+    function hasGuestData() {
+      const d = readLocalData(GUEST_STORAGE_KEY);
+      if (!d) return false;
+      return (d.tasks && d.tasks.length > 0)
+        || (d.mocks && d.mocks.length > 0)
+        || (d.attendance && Object.keys(d.attendance).length > 0);
+    }
+
+    const state = {
+      user: null,
+      userId: null,
+      selectedDate: todayStr(),
+      tasks: [],        // { id, date, slot, title, duration, subject, completed }
+      attendance: {},   // { 'YYYY-MM-DD': true }
+      resources: [],    // { id, subject, teacher, title, url, status, notes }
+      mocks: [],        // { id, name, date, type, subject, platform, score, maxScore, percentile, accuracy, timeTaken }
+      resFilter: 'All',
+      theme: localStorage.getItem('bp27_theme') || 'light',
+      lastError: null
+    };
+
+    const DEFAULT_RESOURCES = [
+      { id: 'def-quant', subject: 'Quant', teacher: 'Ashish Arora', title: 'Quant Foundation & Arithmetic (Studified)', url: '', status: 'In Progress', notes: 'Primary Quant teacher. Focus on speed math & DI.' },
+      { id: 'def-reas', subject: 'Reasoning', teacher: 'Ankush Lamba', title: 'Puzzles & Seating Arrangement Series', url: '', status: 'In Progress', notes: 'Daily 3-4 puzzles practice.' },
+      { id: 'def-eng-1', subject: 'English', teacher: 'Tarun Grover', title: 'English Grammar & Editorial (Primary)', url: '', status: 'In Progress', notes: 'Primary English source.' },
+      { id: 'def-eng-2', subject: 'English', teacher: 'Nimisha Bansal', title: '120 Rules of Grammar (Secondary)', url: '', status: 'Not Started', notes: 'Reference & secondary practice.' },
+      { id: 'def-ga', subject: 'GA & CA', teacher: 'Kush Pandey Sir', title: 'Daily Current Affairs & Banking Awareness', url: '', status: 'In Progress', notes: 'Make concise monthly revision notes.' }
+    ];
+
+    let app, analytics, db, auth, appId, googleProvider;
+    let activeUnsubs = [];
+    let weeklyChart = null;
+    let mockChart = null;
+    let confirmCallback = null;
+
+    // ==================== THEME ====================
+    function applyTheme(t) {
+      state.theme = t;
+      localStorage.setItem('bp27_theme', t);
+      const html = document.documentElement;
+      if (t === 'dark') {
+        html.classList.add('dark');
+        html.classList.remove('light');
+      } else {
+        html.classList.remove('dark');
+        html.classList.add('light');
+      }
+      // Update chart colors if rendered
+      if (weeklyChart) renderWeeklyChart();
+      if (mockChart) renderMockChart();
+    }
+
+    window.toggleTheme = async () => {
+      const next = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      if (state.user && db) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'users', state.userId, 'settings', 'preferences'), { theme: next }, { merge: true });
+        } catch (e) { console.warn('Theme sync skipped', e); }
+      }
+    };
+
+    applyTheme(state.theme);
+
+    // ==================== TOAST & CONFIRM ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transform transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function askConfirm(title, message, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onOk;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    document.getElementById('confirm-cancel-btn').onclick = () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      document.getElementById('confirm-modal').classList.remove('flex');
+      confirmCallback = null;
+    };
+    document.getElementById('confirm-ok-btn').onclick = () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      document.getElementById('confirm-modal').classList.remove('flex');
+      if (confirmCallback) confirmCallback();
+      confirmCallback = null;
+    };
+
+    // ==================== FIREBASE INIT ====================
+    function setSyncStatus(status, label) {
+      const dot = document.getElementById('sync-dot');
+      const text = document.getElementById('sync-text');
+      const badge = document.getElementById('modal-sync-badge');
+      const colors = {
+        ok: 'bg-emerald-500',
+        syncing: 'bg-amber-500 animate-pulse',
+        local: 'bg-slate-400',
+        err: 'bg-rose-500'
+      };
+      dot.className = `w-2 h-2 rounded-full ${colors[status] || colors.syncing} shrink-0`;
+      text.textContent = label;
+
+      if (badge) {
+        const badgeStyles = {
+          ok: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+          syncing: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
+          local: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+          err: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
+        };
+        badge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${badgeStyles[status] || badgeStyles.local}`;
+        badge.textContent = label;
+      }
+    }
+
+    function setAuthError(msg) {
+      state.lastError = msg || null;
+      const box = document.getElementById('auth-error-box');
+      if (!box) return;
+      if (msg) {
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      } else {
+        box.textContent = '';
+        box.classList.add('hidden');
+      }
+    }
+
+    function explainFirebaseError(err) {
+      const code = err?.code || '';
+      if (code === 'auth/unauthorized-domain') {
+        return `Domain blocked (${location.hostname}). Firebase Console → Authentication → Settings → Authorized domains mein "${location.hostname}" add karo.`;
+      }
+      if (code === 'auth/operation-not-allowed') {
+        return 'Google Sign-In enabled nahi hai. Firebase Console → Authentication → Sign-in method → Google enable karo.';
+      }
+      if (code === 'auth/popup-closed-by-user') {
+        return 'Google Sign-In popup band ho gaya. Dobara try karo.';
+      }
+      if (code === 'permission-denied') {
+        return 'Firestore permission denied! Firebase Console → Firestore Database → Rules update karke authenticated users ko read/write allow karo.';
+      }
+      return err?.message ? `Sync error (${code || 'unknown'}): ${err.message}` : 'Firebase sync error occurred.';
+    }
+
+    function detachFirestoreListeners() {
+      activeUnsubs.forEach(fn => {
+        try { fn(); } catch (e) {}
+      });
+      activeUnsubs = [];
+    }
+
+    function loadGuestState() {
+      const local = readLocalData(GUEST_STORAGE_KEY);
+      if (local) {
+        state.tasks = Array.isArray(local.tasks) ? local.tasks : [];
+        state.attendance = local.attendance || {};
+        state.resources = Array.isArray(local.resources) && local.resources.length ? local.resources : [...DEFAULT_RESOURCES];
+        state.mocks = Array.isArray(local.mocks) ? local.mocks : [];
+      } else {
+        state.tasks = [];
+        state.attendance = {};
+        state.resources = [...DEFAULT_RESOURCES];
+        state.mocks = [];
+      }
+      renderAll();
+    }
+
+    function updateAuthUI(user) {
+      const label = document.getElementById('auth-btn-label');
+      const avatar = document.getElementById('auth-avatar');
+      const defaultIcon = document.getElementById('auth-default-icon');
+      const signedOutView = document.getElementById('auth-signed-out-view');
+      const signedInView = document.getElementById('auth-signed-in-view');
+      const footerOut = document.getElementById('auth-modal-footer-out');
+      const migrateBox = document.getElementById('migrate-local-box');
+
+      if (user) {
+        const firstName = (user.displayName || user.email || 'Account').split(' ')[0];
+        label.textContent = firstName;
+        if (user.photoURL) {
+          avatar.src = user.photoURL;
+          avatar.classList.remove('hidden');
+          defaultIcon.classList.add('hidden');
+        } else {
+          avatar.classList.add('hidden');
+          defaultIcon.classList.remove('hidden');
+        }
+
+        document.getElementById('modal-user-name').textContent = user.displayName || 'Google User';
+        document.getElementById('modal-user-email').textContent = user.email || '';
+        document.getElementById('user-id-display').textContent = user.uid;
+        const modalAvatar = document.getElementById('modal-user-avatar');
+        if (user.photoURL) {
+          modalAvatar.src = user.photoURL;
+          modalAvatar.classList.remove('hidden');
+        } else {
+          modalAvatar.classList.add('hidden');
+        }
+
+        signedOutView.classList.add('hidden');
+        signedInView.classList.remove('hidden');
+        footerOut.classList.add('hidden');
+        if (hasGuestData()) {
+          migrateBox.classList.remove('hidden');
+        } else {
+          migrateBox.classList.add('hidden');
+        }
+      } else {
+        label.textContent = 'Sign in';
+        avatar.classList.add('hidden');
+        defaultIcon.classList.remove('hidden');
+        document.getElementById('user-id-display').textContent = 'Not signed in';
+
+        signedOutView.classList.remove('hidden');
+        signedInView.classList.add('hidden');
+        footerOut.classList.remove('hidden');
+        migrateBox.classList.add('hidden');
+      }
+    }
+
+    async function initFirebase() {
+      // Load local guest state immediately so UI is responsive right away
+      loadGuestState();
+
+      try {
+        appId = typeof __app_id !== 'undefined' ? __app_id : 'banking-prep-2027';
+        const firebaseConfig = {
+          apiKey: "AIzaSyBlMvNh30SGwhTi56wYMuegr9_XzfhXrWQ",
+          authDomain: "banking-prep-2027.firebaseapp.com",
+          projectId: "banking-prep-2027",
+          storageBucket: "banking-prep-2027.firebasestorage.app",
+          messagingSenderId: "865276272617",
+          appId: "1:865276272617:web:87df6081ffb1122647b578",
+          measurementId: "G-QXXSNBXQ94"
+        };
+
+        app = initializeApp(firebaseConfig);
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+          try {
+            analytics = getAnalytics(app);
+          } catch (e) {
+            console.warn('Analytics skipped:', e);
+          }
+        }
+        auth = getAuth(app);
+        db = getFirestore(app);
+        googleProvider = new GoogleAuthProvider();
+        googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+        // Handle redirect result for mobile browsers
+        getRedirectResult(auth).catch((err) => {
+          console.error('Redirect sign-in error:', err);
+          const msg = explainFirebaseError(err);
+          setAuthError(msg);
+          setSyncStatus('err', 'Auth Error');
+          showToast(msg, 'error');
+        });
+
+        onAuthStateChanged(auth, (user) => {
+          detachFirestoreListeners();
+          state.user = user;
+          state.userId = user ? user.uid : null;
+          updateAuthUI(user);
+
+          if (user) {
+            setAuthError(null);
+            // Warm UI from cached copy for this account while Firestore connects
+            const cached = readLocalData(userCacheKey(user.uid));
+            if (cached) {
+              state.tasks = Array.isArray(cached.tasks) ? cached.tasks : [];
+              state.attendance = cached.attendance || {};
+              state.resources = Array.isArray(cached.resources) && cached.resources.length ? cached.resources : [];
+              state.mocks = Array.isArray(cached.mocks) ? cached.mocks : [];
+              renderAll();
+            }
+            setSyncStatus('syncing', 'Syncing...');
+            attachFirestoreListeners();
+          } else {
+            setSyncStatus('local', 'Local Only');
+            loadGuestState();
+          }
+        });
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        setAuthError(explainFirebaseError(err));
+        setSyncStatus('err', 'Offline');
+        loadGuestState();
+      }
+    }
+
+    function attachFirestoreListeners() {
+      if (!state.user || !db) return;
+      const base = ['artifacts', appId, 'users', state.userId];
+      let gotSnapshot = false;
+
+      const onSyncOk = () => {
+        if (!gotSnapshot) {
+          gotSnapshot = true;
+          setSyncStatus('ok', 'Cloud Synced');
+          setAuthError(null);
+        }
+      };
+
+      const onSyncError = (label, err) => {
+        console.error(`${label} snapshot error:`, err);
+        const msg = explainFirebaseError(err);
+        setAuthError(msg);
+        setSyncStatus('err', 'Sync Error');
+      };
+
+      // 1. Tasks listener
+      activeUnsubs.push(onSnapshot(collection(db, ...base, 'tasks'), (snap) => {
+        state.tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        persistCurrentState();
+        onSyncOk();
+        renderAll();
+      }, (err) => onSyncError('Tasks', err)));
+
+      // 2. Attendance listener
+      activeUnsubs.push(onSnapshot(collection(db, ...base, 'attendance'), (snap) => {
+        const map = {};
+        snap.docs.forEach(d => { if (d.data().present) map[d.id] = true; });
+        state.attendance = map;
+        persistCurrentState();
+        onSyncOk();
+        renderDashboard();
+      }, (err) => onSyncError('Attendance', err)));
+
+      // 3. Resources listener (seed defaults if empty on first load)
+      let seeded = false;
+      activeUnsubs.push(onSnapshot(collection(db, ...base, 'resources'), async (snap) => {
+        if (snap.empty && !seeded) {
+          seeded = true;
+          try {
+            for (const r of DEFAULT_RESOURCES) {
+              await setDoc(doc(db, ...base, 'resources', r.id), r);
+            }
+          } catch (err) {
+            onSyncError('Resources seed', err);
+            state.resources = [...DEFAULT_RESOURCES];
+            renderResources();
+            renderDashboard();
+          }
+          return;
+        }
+        state.resources = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        persistCurrentState();
+        onSyncOk();
+        renderResources();
+        renderDashboard();
+      }, (err) => onSyncError('Resources', err)));
+
+      // 4. Mocks listener
+      activeUnsubs.push(onSnapshot(collection(db, ...base, 'mocks'), (snap) => {
+        state.mocks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        persistCurrentState();
+        onSyncOk();
+        renderMocks();
+        renderDashboard();
+      }, (err) => onSyncError('Mocks', err)));
+
+      // 5. Settings listener
+      activeUnsubs.push(onSnapshot(doc(db, ...base, 'settings', 'preferences'), (snap) => {
+        if (snap.exists() && snap.data().theme) {
+          applyTheme(snap.data().theme);
+        }
+      }, (err) => onSyncError('Settings', err)));
+    }
+
+    // ==================== NAVIGATION ====================
+    window.switchTab = (tabName) => {
+      ['dashboard', 'schedule', 'resources', 'mocks'].forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        const btn = document.querySelector(`[data-tab="${t}"]`);
+        if (t === tabName) {
+          sec.classList.remove('hidden');
+          btn.classList.add('border-brand-600', 'text-brand-600', 'dark:text-brand-400', 'font-semibold');
+          btn.classList.remove('border-transparent', 'text-slate-500', 'dark:text-slate-400', 'font-medium');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('border-brand-600', 'text-brand-600', 'dark:text-brand-400', 'font-semibold');
+          btn.classList.add('border-transparent', 'text-slate-500', 'dark:text-slate-400', 'font-medium');
+        }
+      });
+      if (tabName === 'dashboard') renderWeeklyChart();
+      if (tabName === 'mocks') renderMockChart();
+    };
+
+    // ==================== STREAK & ATTENDANCE ====================
+    function calculateStreak() {
+      let streak = 0;
+      const d = new Date();
+      // Check today or yesterday to keep active streak
+      if (!state.attendance[formatLocalDate(d)]) {
+        d.setDate(d.getDate() - 1);
+      }
+      while (state.attendance[formatLocalDate(d)]) {
+        streak++;
+        d.setDate(d.getDate() - 1);
+      }
+      return streak;
+    }
+
+    window.toggleTodayAttendance = async () => {
+      const t = todayStr();
+      const isPresent = !!state.attendance[t];
+      const next = !isPresent;
+      state.attendance[t] = next;
+      if (!next) delete state.attendance[t];
+      persistCurrentState();
+      renderDashboard();
+
+      if (state.user && db) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'users', state.userId, 'attendance', t), {
+            date: t, present: next
+          });
+          showToast(next ? 'Attendance marked Present! Keep the streak alive 🔥' : 'Today marked absent.', next ? 'success' : 'info');
+        } catch (e) {
+          const msg = explainFirebaseError(e);
+          setAuthError(msg);
+          setSyncStatus('err', 'Sync Error');
+          showToast('Failed to sync attendance', 'error');
+        }
+      } else {
+        showToast(next ? 'Marked Present (saved locally). Sign in to sync!' : 'Unmarked.', 'info');
+      }
+    };
+
+    // ==================== RENDER DASHBOARD ====================
+    function getHoursForDate(dateStr) {
+      const dayTasks = state.tasks.filter(t => t.date === dateStr && t.completed);
+      const morning = dayTasks.filter(t => t.slot === 'morning').reduce((s, t) => s + Number(t.duration || 0), 0);
+      const afternoon = dayTasks.filter(t => t.slot === 'afternoon').reduce((s, t) => s + Number(t.duration || 0), 0);
+      const evening = dayTasks.filter(t => t.slot === 'evening').reduce((s, t) => s + Number(t.duration || 0), 0);
+      return { morning, afternoon, evening, total: morning + afternoon + evening };
+    }
+
+    function renderDashboard() {
+      const t = todayStr();
+      document.getElementById('dash-today-date').textContent = t;
+
+      // Streak & Attendance
+      const streak = calculateStreak();
+      const totalDays = Object.keys(state.attendance).length;
+      document.getElementById('dash-streak').textContent = streak;
+      document.getElementById('dash-total-days').textContent = `Total present days: ${totalDays}`;
+
+      const btn = document.getElementById('attendance-btn');
+      const btnText = document.getElementById('attendance-btn-text');
+      if (state.attendance[t]) {
+        btnText.textContent = '✓ Present Today (Undo)';
+        btn.className = 'w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-emerald-400 text-slate-900 hover:bg-emerald-300 transition shadow-sm flex items-center justify-center gap-2';
+      } else {
+        btnText.textContent = 'Mark Today Present';
+        btn.className = 'w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-50 transition shadow-sm flex items-center justify-center gap-2';
+      }
+
+      // Today's Hours
+      const hrs = getHoursForDate(t);
+      const pct = Math.min(100, Math.round((hrs.total / 8) * 100));
+      document.getElementById('dash-today-hours').textContent = hrs.total.toFixed(1);
+      document.getElementById('dash-today-pct').textContent = `${pct}%`;
+      document.getElementById('dash-today-bar').style.width = `${pct}%`;
+      document.getElementById('dash-slot-morning').textContent = `${hrs.morning.toFixed(1)} / 3h`;
+      document.getElementById('dash-slot-afternoon').textContent = `${hrs.afternoon.toFixed(1)} / 2h`;
+      document.getElementById('dash-slot-evening').textContent = `${hrs.evening.toFixed(1)} / 3h`;
+
+      // Mock Quick Stats
+      document.getElementById('dash-mock-count').textContent = `${state.mocks.length} tests logged`;
+      if (state.mocks.length > 0) {
+        const sorted = [...state.mocks].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        const latest = sorted[0];
+        const avgAcc = state.mocks.reduce((s, m) => s + Number(m.accuracy || 0), 0) / state.mocks.length;
+        const avgPct = state.mocks.reduce((s, m) => s + Number(m.percentile || 0), 0) / state.mocks.length;
+        document.getElementById('dash-mock-latest').textContent = `${latest.score}/${latest.maxScore}`;
+        document.getElementById('dash-mock-accuracy').textContent = `${avgAcc.toFixed(1)}%`;
+        document.getElementById('dash-mock-percentile').textContent = `${avgPct.toFixed(1)}`;
+      } else {
+        document.getElementById('dash-mock-latest').textContent = '—';
+        document.getElementById('dash-mock-accuracy').textContent = '—';
+        document.getElementById('dash-mock-percentile').textContent = '—';
+      }
+
+      // Subject Summary
+      const subList = document.getElementById('dash-subjects-list');
+      const subjects = [
+        { name: 'Quant', teacher: 'Ashish Arora', color: 'bg-indigo-500' },
+        { name: 'Reasoning', teacher: 'Ankush Lamba', color: 'bg-emerald-500' },
+        { name: 'English', teacher: 'Tarun Grover / Nimisha Bansal', color: 'bg-sky-500' },
+        { name: 'GA & CA', teacher: 'Kush Pandey Sir', color: 'bg-amber-500' }
+      ];
+      subList.innerHTML = subjects.map(s => {
+        const items = state.resources.filter(r => r.subject === s.name);
+        const done = items.filter(r => r.status === 'Completed' || r.status === 'Revised').length;
+        const p = items.length ? Math.round((done / items.length) * 100) : 0;
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-bold">${s.name}</span>
+              <span class="font-semibold text-slate-500 dark:text-slate-400">${done}/${items.length} done</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mb-2">${s.teacher}</p>
+            <div class="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+              <div class="h-full ${s.color} rounded-full transition-all duration-300" style="width:${p}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderWeeklyChart();
+    }
+
+    function renderWeeklyChart() {
+      const canvas = document.getElementById('weeklyChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      // Calculate Mon-Sun of current week
+      const now = new Date();
+      const day = now.getDay(); // 0=Sun, 1=Mon
+      const diff = day === 0 ? -6 : 1 - day;
+      const monday = new Date(now);
+      monday.setDate(now.getDate() + diff);
+
+      const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const data = [];
+      let totalWeek = 0;
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const ds = formatLocalDate(d);
+        const h = getHoursForDate(ds).total;
+        data.push(Number(h.toFixed(2)));
+        totalWeek += h;
+      }
+
+      document.getElementById('dash-weekly-total').textContent = `Total: ${totalWeek.toFixed(1)} hrs`;
+
+      const isDark = state.theme === 'dark';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(100,116,139,0.12)';
+      const textColor = isDark ? '#94a3b8' : '#475569';
+
+      if (weeklyChart) weeklyChart.destroy();
+      weeklyChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Hours Studied',
+            data,
+            backgroundColor: isDark ? '#818cf8' : '#4f46e5',
+            borderRadius: 8,
+            maxBarThickness: 38
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: { label: (c) => `${c.parsed.y} hrs` }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              suggestedMax: 8,
+              grid: { color: gridColor },
+              ticks: { color: textColor, font: { size: 11 } }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: textColor, font: { size: 12, weight: '600' } }
+            }
+          }
+        }
+      });
+    }
+
+    // ==================== DAILY ROUTINE ====================
+    const dateInput = document.getElementById('routine-date');
+    dateInput.value = state.selectedDate;
+    dateInput.addEventListener('change', (e) => {
+      state.selectedDate = e.target.value || todayStr();
+      renderSchedule();
+    });
+
+    window.setRoutineToday = () => {
+      state.selectedDate = todayStr();
+      dateInput.value = state.selectedDate;
+      renderSchedule();
+    };
+
+    window.addTaskModalOpen = (slot) => {
+      document.getElementById('task-slot').value = slot;
+      document.getElementById('task-title').value = '';
+      document.getElementById('task-duration').value = 1;
+      const m = document.getElementById('task-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+    window.closeTaskModal = () => {
+      const m = document.getElementById('task-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    window.handleSaveTask = async (e) => {
+      e.preventDefault();
+      const id = 'task_' + Date.now();
+      const task = {
+        id,
+        date: state.selectedDate,
+        slot: document.getElementById('task-slot').value,
+        title: document.getElementById('task-title').value.trim(),
+        duration: parseFloat(document.getElementById('task-duration').value) || 1,
+        subject: document.getElementById('task-subject').value,
+        completed: false
+      };
+      closeTaskModal();
+
+      if (state.user && db) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'users', state.userId, 'tasks', id), task);
+          showToast('Task added!', 'success');
+        } catch (err) {
+          setAuthError(explainFirebaseError(err));
+          setSyncStatus('err', 'Sync Error');
+          showToast('Error saving task to cloud', 'error');
+        }
+      } else {
+        state.tasks.push(task);
+        persistCurrentState();
+        showToast('Task saved locally! Sign in to sync.', 'info');
+        renderAll();
+      }
+    };
+
+    window.toggleTaskComplete = async (id) => {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      const next = !task.completed;
+      if (state.user && db) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'users', state.userId, 'tasks', id), { ...task, completed: next });
+        } catch (err) {
+          setAuthError(explainFirebaseError(err));
+          setSyncStatus('err', 'Sync Error');
+          showToast('Sync error', 'error');
+        }
+      } else {
+        task.completed = next;
+        persistCurrentState();
+        renderAll();
+      }
+    };
+
+    window.deleteTask = (id) => {
+      askConfirm('Delete Task', 'Remove this task from your daily routine?', async () => {
+        if (state.user && db) {
+          try {
+            await deleteDoc(doc(db, 'artifacts', appId, 'users', state.userId, 'tasks', id));
+            showToast('Task deleted', 'info');
+          } catch (err) {
+            setAuthError(explainFirebaseError(err));
+            setSyncStatus('err', 'Sync Error');
+            showToast('Error deleting task', 'error');
+          }
+        } else {
+          state.tasks = state.tasks.filter(t => t.id !== id);
+          persistCurrentState();
+          renderAll();
+        }
+      });
+    };
+
+    function renderSchedule() {
+      const slots = ['morning', 'afternoon', 'evening'];
+      const targets = { morning: 3, afternoon: 2, evening: 3 };
+      let totalDone = 0;
+
+      slots.forEach(slot => {
+        const container = document.getElementById(`tasks-${slot}`);
+        const list = state.tasks.filter(t => t.date === state.selectedDate && t.slot === slot);
+        const doneHrs = list.filter(t => t.completed).reduce((s, t) => s + Number(t.duration || 0), 0);
+        totalDone += doneHrs;
+
+        document.getElementById(`slot-badge-${slot}`).textContent = `${doneHrs.toFixed(1)} / ${targets[slot]}h`;
+
+        if (list.length === 0) {
+          container.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">No tasks planned yet.</p>`;
+          return;
+        }
+
+        container.innerHTML = list.map(t => `
+          <div class="group flex items-start gap-2.5 p-3 rounded-xl border transition ${t.completed ? 'bg-slate-50 dark:bg-slate-800/40 border-slate-200/70 dark:border-slate-800 opacity-75' : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700'}">
+            <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTaskComplete('${t.id}')" class="mt-0.5 w-4 h-4 rounded accent-indigo-600 cursor-pointer shrink-0" />
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium leading-snug ${t.completed ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(t.title)}</p>
+              <div class="mt-1 flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700/70 font-medium">${escapeHtml(t.subject)}</span>
+                <span>${t.duration}h</span>
+              </div>
+            </div>
+            <button onclick="deleteTask('${t.id}')" class="opacity-60 hover:opacity-100 text-slate-400 hover:text-rose-500 p-1 rounded transition" title="Delete">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        `).join('');
+      });
+
+      document.getElementById('routine-total-hours').textContent = `${totalDone.toFixed(1)} / 8.0 hrs`;
+    }
+
+    // ==================== RESOURCES ====================
+    window.filterResources = (sub) => {
+      state.resFilter = sub;
+      document.querySelectorAll('.res-filter-btn').forEach(btn => {
+        const active = btn.dataset.resFilter === sub;
+        btn.className = active
+          ? 'res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white transition'
+          : 'res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-brand-500 transition';
+      });
+      renderResources();
+    };
+
+    window.openResourceModal = (resId = null) => {
+      const form = document.getElementById('resource-form');
+      form.reset();
+      document.getElementById('res-id').value = '';
+      document.getElementById('res-modal-title').textContent = resId ? 'Edit Resource / Topic' : 'Add Resource / Topic';
+
+      if (resId) {
+        const r = state.resources.find(x => x.id === resId);
+        if (r) {
+          document.getElementById('res-id').value = r.id;
+          document.getElementById('res-subject').value = r.subject;
+          document.getElementById('res-status').value = r.status;
+          document.getElementById('res-teacher').value = r.teacher;
+          document.getElementById('res-title').value = r.title;
+          document.getElementById('res-url').value = r.url || '';
+          document.getElementById('res-notes').value = r.notes || '';
+        }
+      }
+      const m = document.getElementById('resource-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+    window.closeResourceModal = () => {
+      const m = document.getElementById('resource-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    window.handleSaveResource = async (e) => {
+      e.preventDefault();
+      const existingId = document.getElementById('res-id').value;
+      const id = existingId || ('res_' + Date.now());
+      const res = {
+        id,
+        subject: document.getElementById('res-subject').value,
+        status: document.getElementById('res-status').value,
+        teacher: document.getElementById('res-teacher').value.trim(),
+        title: document.getElementById('res-title').value.trim(),
+        url: document.getElementById('res-url').value.trim(),
+        notes: document.getElementById('res-notes').value.trim()
+      };
+      closeResourceModal();
+
+      if (state.user && db) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'users', state.userId, 'resources', id), res);
+          showToast('Resource saved!', 'success');
+        } catch (err) {
+          setAuthError(explainFirebaseError(err));
+          setSyncStatus('err', 'Sync Error');
+          showToast('Error saving resource', 'error');
+        }
+      } else {
+        const idx = state.resources.findIndex(x => x.id === id);
+        if (idx >= 0) state.resources[idx] = res; else state.resources.push(res);
+        persistCurrentState();
+        showToast('Resource saved locally!', 'info');
+        renderAll();
+      }
+    };
+
+    window.deleteResource = (id) => {
+      askConfirm('Delete Resource', 'Are you sure you want to remove this resource?', async () => {
+        if (state.user && db) {
+          try {
+            await deleteDoc(doc(db, 'artifacts', appId, 'users', state.userId, 'resources', id));
+            showToast('Resource deleted', 'info');
+          } catch (err) {
+            setAuthError(explainFirebaseError(err));
+            setSyncStatus('err', 'Sync Error');
+            showToast('Error deleting', 'error');
+          }
+        } else {
+          state.resources = state.resources.filter(x => x.id !== id);
+          persistCurrentState();
+          renderAll();
+        }
+      });
+    };
+
+    function statusBadgeClass(status) {
+      if (status === 'Completed') return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300';
+      if (status === 'Revised') return 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300';
+      if (status === 'In Progress') return 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300';
+      return 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+    }
+
+    function renderResources() {
+      const grid = document.getElementById('resources-grid');
+      const items = state.resFilter === 'All'
+        ? state.resources
+        : state.resources.filter(r => r.subject === state.resFilter);
+
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 text-sm">No resources added for this subject yet.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(r => `
+        <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">${escapeHtml(r.subject)}</span>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span>
+            </div>
+            <h3 class="mt-2 font-bold text-base leading-snug">${escapeHtml(r.title)}</h3>
+            <p class="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">Teacher / Source: <span class="text-slate-700 dark:text-slate-200">${escapeHtml(r.teacher)}</span></p>
+            ${r.notes ? `<p class="mt-2.5 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl">${escapeHtml(r.notes)}</p>` : ''}
+          </div>
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+            ${r.url ? `<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1">Open Link ↗</a>` : `<span class="text-xs text-slate-400">No link attached</span>`}
+            <div class="flex items-center gap-1">
+              <button onclick="openResourceModal('${r.id}')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Edit</button>
+              <button onclick="deleteResource('${r.id}')" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== MOCK TESTS ====================
+    window.openMockModal = () => {
+      document.getElementById('mock-form').reset();
+      document.getElementById('mock-date').value = todayStr();
+      document.getElementById('mock-platform').value = 'Guidely';
+      toggleMockSubjectField();
+      const m = document.getElementById('mock-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+    window.closeMockModal = () => {
+      const m = document.getElementById('mock-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    window.toggleMockSubjectField = () => {
+      const type = document.getElementById('mock-type').value;
+      const subWrap = document.getElementById('mock-subject-wrap');
+      const platWrap = document.getElementById('mock-platform-wrap');
+      if (type === 'Sectional') {
+        subWrap.classList.remove('hidden');
+        platWrap.classList.remove('col-span-2');
+      } else {
+        subWrap.classList.add('hidden');
+        platWrap.classList.add('col-span-2');
+      }
+    };
+
+    window.handleSaveMock = async (e) => {
+      e.preventDefault();
+      const id = 'mock_' + Date.now();
+      const type = document.getElementById('mock-type').value;
+      const mock = {
+        id,
+        name: document.getElementById('mock-name').value.trim(),
+        date: document.getElementById('mock-date').value,
+        type,
+        subject: type === 'Sectional' ? document.getElementById('mock-subject').value : 'Full',
+        platform: document.getElementById('mock-platform').value.trim() || 'Guidely',
+        score: parseFloat(document.getElementById('mock-score').value) || 0,
+        maxScore: parseFloat(document.getElementById('mock-max').value) || 100,
+        percentile: parseFloat(document.getElementById('mock-percentile').value) || 0,
+        accuracy: parseFloat(document.getElementById('mock-accuracy').value) || 0,
+        timeTaken: parseInt(document.getElementById('mock-time').value, 10) || 60
+      };
+      closeMockModal();
+
+      if (state.user && db) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'users', state.userId, 'mocks', id), mock);
+          showToast('Mock test logged!', 'success');
+        } catch (err) {
+          setAuthError(explainFirebaseError(err));
+          setSyncStatus('err', 'Sync Error');
+          showToast('Error saving mock', 'error');
+        }
+      } else {
+        state.mocks.push(mock);
+        persistCurrentState();
+        showToast('Mock saved locally! Sign in to sync.', 'info');
+        renderAll();
+      }
+    };
+
+    window.deleteMock = (id) => {
+      askConfirm('Delete Mock Test', 'Remove this mock test record permanently?', async () => {
+        if (state.user && db) {
+          try {
+            await deleteDoc(doc(db, 'artifacts', appId, 'users', state.userId, 'mocks', id));
+            showToast('Mock deleted', 'info');
+          } catch (err) {
+            setAuthError(explainFirebaseError(err));
+            setSyncStatus('err', 'Sync Error');
+            showToast('Error deleting mock', 'error');
+          }
+        } else {
+          state.mocks = state.mocks.filter(m => m.id !== id);
+          persistCurrentState();
+          renderAll();
+        }
+      });
+    };
+
+    function getFilteredSortedMocks() {
+      const fType = document.getElementById('mock-filter-type').value;
+      const sort = document.getElementById('mock-sort').value;
+      let list = [...state.mocks];
+      if (fType !== 'All') list = list.filter(m => m.type === fType);
+      list.sort((a, b) => {
+        if (sort === 'date-asc') return (a.date || '').localeCompare(b.date || '');
+        if (sort === 'score-desc') return (b.score / (b.maxScore || 100)) - (a.score / (a.maxScore || 100));
+        if (sort === 'acc-desc') return b.accuracy - a.accuracy;
+        return (b.date || '').localeCompare(a.date || '');
+      });
+      return list;
+    }
+
+    window.renderMocks = () => {
+      const tbody = document.getElementById('mocks-tbody');
+      const list = getFilteredSortedMocks();
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-10 text-center text-slate-400 text-sm">No mock tests logged yet. Click "Log Mock Test" to get started!</td></tr>`;
+      } else {
+        tbody.innerHTML = list.map(m => `
+          <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+            <td class="px-4 py-3 font-semibold">${escapeHtml(m.name)}</td>
+            <td class="px-4 py-3 text-slate-500 dark:text-slate-400 whitespace-nowrap">${escapeHtml(m.date)}</td>
+            <td class="px-4 py-3">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${m.type === 'Full' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'}">${m.type}${m.type === 'Sectional' ? ` (${escapeHtml(m.subject)})` : ''}</span>
+            </td>
+            <td class="px-4 py-3 text-slate-600 dark:text-slate-300">${escapeHtml(m.platform)}</td>
+            <td class="px-4 py-3 text-right font-bold">${m.score}/${m.maxScore}</td>
+            <td class="px-4 py-3 text-right font-semibold text-brand-600 dark:text-brand-400">${m.percentile}</td>
+            <td class="px-4 py-3 text-right font-semibold text-emerald-600 dark:text-emerald-400">${m.accuracy}%</td>
+            <td class="px-4 py-3 text-right text-slate-500">${m.timeTaken}m</td>
+            <td class="px-4 py-3 text-center">
+              <button onclick="deleteMock('${m.id}')" class="text-slate-400 hover:text-rose-500 transition p-1" title="Delete">
+                <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+      renderMockChart();
+    };
+
+    function renderMockChart() {
+      const canvas = document.getElementById('mockTrendChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const chron = [...state.mocks].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const labels = chron.map(m => m.name.length > 14 ? m.name.slice(0, 14) + '…' : m.name);
+      const scorePct = chron.map(m => Number(((m.score / (m.maxScore || 100)) * 100).toFixed(1)));
+      const acc = chron.map(m => Number(m.accuracy || 0));
+
+      const isDark = state.theme === 'dark';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(100,116,139,0.12)';
+      const textColor = isDark ? '#94a3b8' : '#475569';
+
+      if (mockChart) mockChart.destroy();
+      mockChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Score %',
+              data: scorePct,
+              borderColor: isDark ? '#818cf8' : '#4f46e5',
+              backgroundColor: 'rgba(99,102,241,0.12)',
+              tension: 0.3,
+              fill: true
+            },
+            {
+              label: 'Accuracy %',
+              data: acc,
+              borderColor: isDark ? '#34d399' : '#059669',
+              backgroundColor: 'transparent',
+              borderDash: [5, 5],
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: textColor, font: { size: 12 } } }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              grid: { color: gridColor },
+              ticks: { color: textColor }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: textColor, font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    // ==================== EXPORT & AUTH MODAL ====================
+    window.openExportModal = () => {
+      document.getElementById('export-modal').classList.remove('hidden');
+      document.getElementById('export-modal').classList.add('flex');
+    };
+    window.closeExportModal = () => {
+      document.getElementById('export-modal').classList.add('hidden');
+      document.getElementById('export-modal').classList.remove('flex');
+    };
+
+    window.exportData = (format) => {
+      closeExportModal();
+      if (format === 'json') {
+        const blob = new Blob([JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          tasks: state.tasks,
+          attendance: state.attendance,
+          resources: state.resources,
+          mocks: state.mocks
+        }, null, 2)], { type: 'application/json' });
+        downloadBlob(blob, `banking-prep-2027-backup-${todayStr()}.json`);
+        showToast('JSON Backup downloaded!', 'success');
+      } else {
+        const header = 'Name,Date,Type,Subject,Platform,Score,MaxScore,Percentile,Accuracy,TimeTakenMin\n';
+        const rows = state.mocks.map(m =>
+          `"${(m.name || '').replace(/"/g, '""')}",${m.date},${m.type},${m.subject},${m.platform},${m.score},${m.maxScore},${m.percentile},${m.accuracy},${m.timeTaken}`
+        ).join('\n');
+        const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+        downloadBlob(blob, `banking-prep-mocks-${todayStr()}.csv`);
+        showToast('CSV exported!', 'success');
+      }
+    };
+
+    function downloadBlob(blob, filename) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    window.openAuthInfo = () => {
+      updateAuthUI(state.user);
+      document.getElementById('auth-modal').classList.remove('hidden');
+      document.getElementById('auth-modal').classList.add('flex');
+    };
+    window.closeAuthInfo = () => {
+      document.getElementById('auth-modal').classList.add('hidden');
+      document.getElementById('auth-modal').classList.remove('flex');
+    };
+    window.signInWithGoogle = async () => {
+      if (!auth || !googleProvider) {
+        setAuthError('Firebase Auth initialize nahi hua. Page refresh karke dobara try karo.');
+        return;
+      }
+      setAuthError(null);
+      const btn = document.getElementById('google-signin-btn');
+      if (btn) btn.disabled = true;
+      try {
+        await signInWithPopup(auth, googleProvider);
+        showToast('Signed in with Google! Syncing...', 'success');
+      } catch (err) {
+        console.error('Google sign-in error:', err);
+        if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/cancelled-popup-request') {
+          try {
+            await signInWithRedirect(auth, googleProvider);
+            return;
+          } catch (redirErr) {
+            const msg = explainFirebaseError(redirErr);
+            setAuthError(msg);
+            showToast(msg, 'error');
+          }
+        } else {
+          const msg = explainFirebaseError(err);
+          setAuthError(msg);
+          setSyncStatus('err', 'Auth Error');
+          showToast('Google Sign-In failed', 'error');
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+    window.signOutUser = async () => {
+      if (!auth) return;
+      try {
+        await signOut(auth);
+        setAuthError(null);
+        showToast('Signed out', 'info');
+        closeAuthInfo();
+      } catch (err) {
+        showToast('Error signing out', 'error');
+      }
+    };
+    window.migrateLocalToCloud = async () => {
+      if (!state.user || !db) return;
+      const guest = readLocalData(GUEST_STORAGE_KEY);
+      if (!guest) return;
+      const base = ['artifacts', appId, 'users', state.userId];
+      try {
+        setSyncStatus('syncing', 'Uploading...');
+        for (const t of (guest.tasks || [])) {
+          await setDoc(doc(db, ...base, 'tasks', t.id), t);
+        }
+        for (const [date, present] of Object.entries(guest.attendance || {})) {
+          if (present) await setDoc(doc(db, ...base, 'attendance', date), { date, present: true });
+        }
+        for (const r of (guest.resources || [])) {
+          await setDoc(doc(db, ...base, 'resources', r.id), r);
+        }
+        for (const m of (guest.mocks || [])) {
+          await setDoc(doc(db, ...base, 'mocks', m.id), m);
+        }
+        localStorage.removeItem(GUEST_STORAGE_KEY);
+        document.getElementById('migrate-local-box').classList.add('hidden');
+        setSyncStatus('ok', 'Cloud Synced');
+        showToast('Local data uploaded to cloud!', 'success');
+      } catch (err) {
+        const msg = explainFirebaseError(err);
+        setAuthError(msg);
+        setSyncStatus('err', 'Sync Error');
+        showToast('Upload failed', 'error');
+      }
+    };
+    window.copyUserId = () => {
+      const id = state.userId || '';
+      if (!id) {
+        showToast('Sign in first to get your Sync ID', 'info');
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(id).then(() => showToast('User ID copied!', 'success')).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = id;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('User ID copied!', 'success');
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = id;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('User ID copied!', 'success');
+      }
+    };
+
+    // ==================== HELPERS ====================
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderSchedule();
+      renderResources();
+      renderMocks();
+    }
+
+    // Boot
+    initFirebase();
+  </script>
+</body>
+</html>

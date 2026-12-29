@@ -12,7 +12,7 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            sans: ['Inter', 'Noto Sans Devanagari', 'system-ui', '-apple-system', 'sans-serif'],
           },
           colors: {
             brand: {
@@ -27,10 +27,10 @@
       }
     };
   </script>
-  <!-- Inter Font -->
+  <!-- Inter + Noto Sans Devanagari (crisp Marathi script) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Chart.js for clean interactive charts -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -241,7 +241,7 @@
 
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <section id="tab-dashboard" class="space-y-6">
-      <!-- Top Hero Strip: Streak + Attendance + Today's Target -->
+      <!-- Row 1: Streak + Daily Positive Affirmations & Manifestation -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <!-- Streak & Attendance Card -->
         <div class="card bg-gradient-to-br from-indigo-600 via-brand-600 to-violet-700 text-white rounded-2xl p-6 shadow-md flex flex-col justify-between">
@@ -265,73 +265,37 @@
           </div>
         </div>
 
-        <!-- Today's Target Hours Card -->
-        <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between">
-              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Today's Study Progress</p>
-              <span id="dash-today-date" class="text-xs font-medium text-slate-400">Today</span>
+        <!-- Daily Positive Affirmations & Manifestation Thoughts Card -->
+        <div class="lg:col-span-2 card relative overflow-hidden bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 dark:from-slate-900 dark:via-amber-950/30 dark:to-rose-950/30 border border-amber-200/80 dark:border-amber-500/30 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-400/25 text-amber-800 dark:bg-amber-400/20 dark:text-amber-300">✨ Daily Affirmation</span>
+              <span id="dash-aff-tag" class="text-[11px] font-semibold text-rose-700 dark:text-rose-300">Manifestation</span>
             </div>
-            <div class="mt-2 flex items-baseline justify-between">
-              <div class="flex items-baseline gap-1.5">
-                <span id="dash-today-hours" class="text-3xl font-extrabold text-slate-900 dark:text-white">0.0</span>
-                <span class="text-sm font-medium text-slate-500">/ 8.0 hrs</span>
-              </div>
-              <span id="dash-today-pct" class="text-sm font-bold text-brand-600 dark:text-brand-400">0%</span>
-            </div>
-            <!-- Progress Bar -->
-            <div class="mt-3 h-3 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div id="dash-today-bar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
-            </div>
+            <button type="button" onclick="nextAffirmation()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 hover:bg-white dark:bg-slate-800/80 dark:hover:bg-slate-700 border border-amber-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1 cursor-pointer" title="Next affirmation">
+              <span>Next Thought</span>
+              <span>↻</span>
+            </button>
           </div>
-          <!-- 3-Slot Breakdown pills -->
-          <div class="mt-4 grid grid-cols-3 gap-2 text-center">
-            <div class="p-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/20">
-              <p class="text-[11px] font-medium text-amber-700 dark:text-amber-300">Morning</p>
-              <p id="dash-slot-morning" class="text-xs font-bold text-amber-900 dark:text-amber-200 mt-0.5">0 / 5h</p>
-            </div>
-            <div class="p-2 rounded-xl bg-sky-50 dark:bg-sky-500/10 border border-sky-100 dark:border-sky-500/20">
-              <p class="text-[11px] font-medium text-sky-700 dark:text-sky-300">Afternoon</p>
-              <p id="dash-slot-afternoon" class="text-xs font-bold text-sky-900 dark:text-sky-200 mt-0.5">0 / 1h</p>
-            </div>
-            <div class="p-2 rounded-xl bg-violet-50 dark:bg-violet-500/10 border border-violet-100 dark:border-violet-500/20">
-              <p class="text-[11px] font-medium text-violet-700 dark:text-violet-300">Evening</p>
-              <p id="dash-slot-evening" class="text-xs font-bold text-violet-900 dark:text-violet-200 mt-0.5">0 / 2h</p>
-            </div>
+          <div class="my-4 space-y-2.5">
+            <p id="dash-aff-main" class="text-lg sm:text-xl font-extrabold leading-snug text-slate-900 dark:text-white tracking-tight">
+              "I am becoming a confident, calm, and sharp SBI PO 2027 officer — one focused day at a time."
+            </p>
+            <p id="dash-aff-sub" class="text-xs sm:text-sm font-medium text-amber-900/80 dark:text-amber-200/85 leading-relaxed">
+              माझे दररोजचे प्रामाणिक कष्ट मला नक्कीच यशाकडे नेत आहेत.
+            </p>
           </div>
-        </div>
-
-        <!-- Mock Test Quick Stats Card -->
-        <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mock Test Snapshot</p>
-            <button onclick="switchTab('mocks')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">View All →</button>
-          </div>
-          <div class="mt-3 grid grid-cols-3 gap-3">
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
-              <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Latest Score</p>
-              <p id="dash-mock-latest" class="text-lg font-extrabold mt-0.5">—</p>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
-              <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Avg Accuracy</p>
-              <p id="dash-mock-accuracy" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">—</p>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
-              <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Avg %ile</p>
-              <p id="dash-mock-percentile" class="text-lg font-extrabold text-brand-600 dark:text-brand-400 mt-0.5">—</p>
-            </div>
-          </div>
-          <div class="mt-4 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span id="dash-mock-count">0 tests logged</span>
-            <span class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-medium">Default: Guidely</span>
+          <div class="flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <span id="dash-aff-index">Thought 1 / 12</span>
+            <span class="text-amber-700 dark:text-amber-300 font-semibold">Believe • Prepare • Achieve</span>
           </div>
         </div>
       </div>
 
-      <!-- Weekly Chart + Subject Summary -->
+      <!-- Row 2: Weekly Hours Chart + Today's Study Progress & Mock Test Snapshot -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Weekly Hours Bar Chart -->
-        <div class="lg:col-span-2 card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+        <div class="lg:col-span-2 card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <div>
               <h2 class="text-base font-bold">Weekly Hours Studied</h2>
@@ -341,19 +305,142 @@
               Total: 0.0 hrs
             </span>
           </div>
-          <div class="relative h-64 w-full">
+          <div class="relative flex-1 min-h-[260px] w-full">
             <canvas id="weeklyChart"></canvas>
           </div>
         </div>
 
-        <!-- Quick Subject & Resource Summary -->
-        <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col">
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-base font-bold">Subjects Overview</h2>
-            <button onclick="switchTab('resources')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Manage →</button>
+        <!-- Right Column: Today's Study Progress + Mock Test Snapshot -->
+        <div class="space-y-4 flex flex-col justify-between">
+          <!-- Today's Target Hours Card -->
+          <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Today's Study Progress</p>
+                <span id="dash-today-date" class="text-xs font-medium text-slate-400">Today</span>
+              </div>
+              <div class="mt-2 flex items-baseline justify-between">
+                <div class="flex items-baseline gap-1.5">
+                  <span id="dash-today-hours" class="text-3xl font-extrabold text-slate-900 dark:text-white">0.0</span>
+                  <span class="text-sm font-medium text-slate-500">/ 8.0 hrs</span>
+                </div>
+                <span id="dash-today-pct" class="text-sm font-bold text-brand-600 dark:text-brand-400">0%</span>
+              </div>
+              <!-- Progress Bar -->
+              <div class="mt-3 h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div id="dash-today-bar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <!-- 3-Slot Breakdown pills -->
+            <div class="mt-3.5 grid grid-cols-3 gap-2 text-center">
+              <div class="p-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/20">
+                <p class="text-[10px] font-medium text-amber-700 dark:text-amber-300">Morning</p>
+                <p id="dash-slot-morning" class="text-xs font-bold text-amber-900 dark:text-amber-200 mt-0.5">0 / 5h</p>
+              </div>
+              <div class="p-2 rounded-xl bg-sky-50 dark:bg-sky-500/10 border border-sky-100 dark:border-sky-500/20">
+                <p class="text-[10px] font-medium text-sky-700 dark:text-sky-300">Afternoon</p>
+                <p id="dash-slot-afternoon" class="text-xs font-bold text-sky-900 dark:text-sky-200 mt-0.5">0 / 1h</p>
+              </div>
+              <div class="p-2 rounded-xl bg-violet-50 dark:bg-violet-500/10 border border-violet-100 dark:border-violet-500/20">
+                <p class="text-[10px] font-medium text-violet-700 dark:text-violet-300">Evening</p>
+                <p id="dash-slot-evening" class="text-xs font-bold text-violet-900 dark:text-violet-200 mt-0.5">0 / 2h</p>
+              </div>
+            </div>
           </div>
-          <div id="dash-subjects-list" class="space-y-3 flex-1">
+
+          <!-- Mock Test Quick Stats Card -->
+          <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mock Test Snapshot</p>
+              <button onclick="switchTab('mocks')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">View All →</button>
+            </div>
+            <div class="mt-3 grid grid-cols-3 gap-2">
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Latest</p>
+                <p id="dash-mock-latest" class="text-base font-extrabold mt-0.5">—</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Avg Acc</p>
+                <p id="dash-mock-accuracy" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">—</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Avg %ile</p>
+                <p id="dash-mock-percentile" class="text-base font-extrabold text-brand-600 dark:text-brand-400 mt-0.5">—</p>
+              </div>
+            </div>
+            <div class="mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span id="dash-mock-count">0 tests logged</span>
+              <span class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-medium text-[11px]">Default: Guidely</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3: Maharashtra Calendar + दिनविशेष (Marathi) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Monthly Interactive Calendar -->
+        <div class="lg:col-span-2 card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base font-bold flex items-center gap-2">
+                <span>📅</span>
+                <span id="dash-cal-title">डिसेंबर २०२६</span>
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">दिवसावर क्लिक करा — त्या दिवसाचे मराठी दिनविशेष आणि अभ्यास पहा</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="shiftCalendarMonth(-1)" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Previous Month">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+              <button type="button" onclick="goCalendarToday()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-slate-950 transition">आज</button>
+              <button type="button" onclick="shiftCalendarMonth(1)" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Next Month">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+          <!-- Weekday headers (Mon–Sun in Marathi) -->
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-2">
+            <div class="py-1">सोम</div>
+            <div class="py-1">मंगळ</div>
+            <div class="py-1">बुध</div>
+            <div class="py-1">गुरु</div>
+            <div class="py-1">शुक्र</div>
+            <div class="py-1">शनि</div>
+            <div class="py-1 text-rose-500">रवि</div>
+          </div>
+          <!-- Calendar Days Grid -->
+          <div id="dash-cal-grid" class="grid grid-cols-7 gap-1.5">
             <!-- Populated by JS -->
+          </div>
+          <!-- Legend -->
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-4 text-[11px] text-slate-500 dark:text-slate-400">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> हजेरी (Present)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span> दिनविशेष (Maharashtra / National)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded border-2 border-brand-600"></span> आजची तारीख</span>
+          </div>
+        </div>
+
+        <!-- Marathi Dinvishesh Card -->
+        <div class="card bg-gradient-to-br from-orange-500 via-amber-500 to-rose-500 text-white rounded-2xl p-6 shadow-md flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur text-[11px] font-bold tracking-wide">दिनविशेष • महाराष्ट्र</span>
+              <span id="dash-din-year-badge" class="text-xs font-bold text-white/90">आज</span>
+            </div>
+            <h3 id="dash-din-date" class="mt-3 text-xl font-extrabold leading-snug">—</h3>
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+              <span id="dash-din-att-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/20 text-white">हजेरी बाकी</span>
+              <span id="dash-din-hrs-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/20 text-white">0 / 8 hrs</span>
+            </div>
+            <div id="dash-din-content" class="mt-4 space-y-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+          <div class="mt-5 pt-3 border-t border-white/20 flex items-center justify-between">
+            <span class="text-[11px] text-white/85 font-medium">महाराष्ट्र दिनदर्शिका</span>
+            <button type="button" onclick="openSelectedCalDateInRoutine()" class="px-3 py-1.5 rounded-xl bg-white text-orange-700 hover:bg-orange-50 text-xs font-bold transition shadow-sm cursor-pointer">
+              या दिवसाचे Routine →
+            </button>
           </div>
         </div>
       </div>
@@ -1044,6 +1131,10 @@
       userId: null,
       selectedDate: todayStr(),
       weeklyDate: todayStr(),
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      calSelectedDate: todayStr(),
+      affirmationOffset: 0,
       showBreaks: false,
       weeklyChecklist: {}, // { 'YYYY-MM-DD': { 'tt-quant-class': true, ... } }
       tasks: [],        // { id, date, slot, title, duration, subject, completed }
@@ -1573,33 +1664,310 @@
         document.getElementById('dash-mock-percentile').textContent = '—';
       }
 
-      // Subject Summary
-      const subList = document.getElementById('dash-subjects-list');
-      const subjects = [
-        { name: 'Quant', teacher: 'Ashish Arora', color: 'bg-indigo-500' },
-        { name: 'Reasoning', teacher: 'Ankush Lamba', color: 'bg-emerald-500' },
-        { name: 'English', teacher: 'Tarun Grover / Nimisha Bansal', color: 'bg-sky-500' },
-        { name: 'GA & CA', teacher: 'Kush Pandey Sir', color: 'bg-amber-500' }
-      ];
-      subList.innerHTML = subjects.map(s => {
-        const items = state.resources.filter(r => r.subject === s.name);
-        const done = items.filter(r => r.status === 'Completed' || r.status === 'Revised').length;
-        const p = items.length ? Math.round((done / items.length) * 100) : 0;
-        return `
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
-            <div class="flex items-center justify-between text-xs mb-1">
-              <span class="font-bold">${s.name}</span>
-              <span class="font-semibold text-slate-500 dark:text-slate-400">${done}/${items.length} done</span>
-            </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mb-2">${s.teacher}</p>
-            <div class="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-              <div class="h-full ${s.color} rounded-full transition-all duration-300" style="width:${p}%"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
+      // Daily Affirmation & Manifestation + Maharashtra Calendar / Dinvishesh
+      renderAffirmation();
+      renderCalendar();
       renderWeeklyChart();
+    }
+
+    // ==================== DAILY AFFIRMATIONS & MARATHI DINVISHESH ====================
+    const DAILY_AFFIRMATIONS = [
+      {
+        tag: 'Manifestation',
+        main: 'I am becoming a confident, calm, and sharp SBI PO 2027 officer — one focused day at a time.',
+        sub: 'माझे दररोजचे प्रामाणिक कष्ट मला नक्कीच यशाच्या शिखरावर नेत आहेत.'
+      },
+      {
+        tag: 'Consistency',
+        main: 'Small daily wins compound into extraordinary results. My 8-hour discipline is my superpower.',
+        sub: 'दररोजचे थोडे थोडे सातत्यच मोठ्या यशाचा खरा पाया आहे.'
+      },
+      {
+        tag: 'Focus & Speed',
+        main: 'My mind is clear, my calculations are fast, and every puzzle I solve makes me stronger.',
+        sub: 'माझे मन शांत आणि एकाग्र आहे; मी प्रत्येक कठीण प्रश्न सहज सोडवतो.'
+      },
+      {
+        tag: 'Abundance',
+        main: 'I deserve success, stability, and pride for myself and my family. My selection is on its way.',
+        sub: 'मी आणि माझे कुटुंब या यशासाठी पूर्णपणे पात्र आहोत.'
+      },
+      {
+        tag: 'Calm Mind',
+        main: 'I release all fear of mocks and cutoffs. Every mock teaches me exactly how to score higher.',
+        sub: 'प्रत्येक मॉक टेस्ट मला माझी चूक सुधारण्याची आणि पुढे जाण्याची संधी देते.'
+      },
+      {
+        tag: 'First Attempt',
+        main: 'I am fully capable of cracking SBI PO 2027 in my first serious attempt with calm precision.',
+        sub: 'आत्मविश्वास आणि योग्य नियोजनाने मी माझे ध्येय नक्की पूर्ण करणार.'
+      },
+      {
+        tag: 'Self-Belief',
+        main: 'Difficult chapters are just unfamiliar today — with patient practice they become my strongest topics.',
+        sub: 'आज जे कठीण वाटते, तेच सरावाने उद्या माझे सर्वात सोपे यश ठरेल.'
+      },
+      {
+        tag: 'Energy',
+        main: 'I protect my peace, honor my breaks, and show up energized for every study session.',
+        sub: 'शांत मन, निरोगी शरीर आणि प्रबळ इच्छाशक्ती हीच माझी खरी ताकद आहे.'
+      },
+      {
+        tag: 'Gratitude',
+        main: 'I am grateful for this opportunity to learn, grow, and build the career I dream of.',
+        sub: 'शिकण्याची आणि स्वतःला घडवण्याची ही संधी मिळाल्याबद्दल मी कृतज्ञ आहे.'
+      },
+      {
+        tag: 'Visualization',
+        main: 'I can clearly see my name on the final SBI PO merit list — calm smile, proud parents, peaceful heart.',
+        sub: 'अंतिम निवड यादीत माझे नाव पाहण्याचा तो क्षण माझ्या प्रयत्नांतून साकार होत आहे.'
+      },
+      {
+        tag: 'Momentum',
+        main: 'Even on slow days, showing up counts. I never break the chain of honest effort.',
+        sub: 'थकलो तरी थांबायचे नाही; एक छोटा प्रयत्नही मला ध्येयाच्या जवळ नेतो.'
+      },
+      {
+        tag: 'Warrior Spirit',
+        main: 'I stay humble in high scores and fearless in low scores. My journey belongs only to me.',
+        sub: 'धैर्य, सातत्य आणि जिद्द या तिन्ही गोष्टी माझ्या सोबत आहेत.'
+      }
+    ];
+
+    const MARATHI_MONTHS = [
+      'जानेवारी', 'फेब्रुवारी', 'मार्च', 'एप्रिल', 'मे', 'जून',
+      'जुलै', 'ऑगस्ट', 'सप्टेंबर', 'ऑक्टोबर', 'नोव्हेंबर', 'डिसेंबर'
+    ];
+    const MARATHI_WEEKDAYS = [
+      'रविवार', 'सोमवार', 'मंगळवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'
+    ];
+
+    // Verified fixed-date Maharashtra & National Dinvishesh (MM-DD)
+    const MARATHI_DINVISHESH = {
+      '01-01': ['नववर्ष दिन', 'भीमा कोरेगाव शौर्य दिन (१८१८)'],
+      '01-03': ['क्रांतीज्योती सावित्रीबाई फुले जयंती (१८३१)', 'बालिका दिन (महाराष्ट्र)'],
+      '01-06': ['पत्रकार दिन (महाराष्ट्र — बाळशास्त्री जांभेकर जयंती)'],
+      '01-12': ['राजमाता जिजाऊ जयंती (१५९८)', 'स्वामी विवेकानंद जयंती • राष्ट्रीय युवा दिन'],
+      '01-14': ['मकर संक्रांती (साधारणतः १४/१५ जानेवारी) — तिळगूळ घ्या, गोड गोड बोला!'],
+      '01-23': ['नेताजी सुभाषचंद्र बोस जयंती • पराक्रम दिन'],
+      '01-26': ['भारतीय प्रजासत्ताक दिन (१९५०)'],
+      '01-30': ['हुतात्मा दिन (महात्मा गांधी पुण्यतिथी — १९४८)'],
+      '02-19': ['छत्रपती शिवाजी महाराज जयंती (तारखेनुसार — १६३०)'],
+      '02-27': ['मराठी भाषा गौरव दिन (वि. वा. शिरवाडकर "कुसुमाग्रज" जयंती)'],
+      '02-28': ['राष्ट्रीय विज्ञान दिन (भारतरत्न डॉ. सी. व्ही. रमण)'],
+      '03-08': ['जागतिक महिला दिन'],
+      '03-10': ['क्रांतीज्योती सावित्रीबाई फुले स्मृतिदिन (१८९७)'],
+      '03-23': ['शहीद दिन (भगतसिंग, सुखदेव, राजगुरू स्मृतिदिन — १९३१)'],
+      '04-03': ['छत्रपती शिवाजी महाराज स्मृतिदिन (१६८०)'],
+      '04-11': ['महात्मा जोतीराव फुले जयंती (१८२७)'],
+      '04-14': ['भारतरत्न डॉ. बाबासाहेब आंबेडकर जयंती (१८९१)'],
+      '04-22': ['जागतिक वसुंधरा दिन (Earth Day)'],
+      '05-01': ['महाराष्ट्र दिन (१९६०)', 'जागतिक कामगार दिन'],
+      '05-14': ['छत्रपती संभाजी महाराज जयंती (१६५७)'],
+      '05-28': ['स्वातंत्र्यवीर विनायक दामोदर सावरकर जयंती (१८८३)'],
+      '06-05': ['जागतिक पर्यावरण दिन'],
+      '06-21': ['आंतरराष्ट्रीय योग दिन'],
+      '06-26': ['राजर्षी छत्रपती शाहू महाराज जयंती (सामाजिक न्याय दिन — महाराष्ट्र)'],
+      '07-01': ['महाराष्ट्र कृषी दिन (वसंतराव नाईक जयंती)', 'राष्ट्रीय डॉक्टर्स दिन'],
+      '07-23': ['लोकमान्य बाळ गंगाधर टिळक जयंती (१८५६)'],
+      '07-26': ['कारगिल विजय दिन (१९९९)'],
+      '08-01': ['लोकमान्य टिळक पुण्यतिथी (१९२०)', 'साहित्यरत्न अण्णा भाऊ साठे जयंती (१९२०)'],
+      '08-09': ['ऑगस्ट क्रांती दिन (चले जाव आंदोलन — १९४२)'],
+      '08-15': ['भारतीय स्वातंत्र्य दिन (१९४७)'],
+      '08-29': ['राष्ट्रीय क्रीडा दिन (मेजर ध्यानचंद जयंती)'],
+      '09-05': ['शिक्षक दिन (डॉ. सर्वपल्ली राधाकृष्णन जयंती)'],
+      '09-14': ['हिंदी दिन'],
+      '09-15': ['अभियंता दिन (भारतरत्न एम. विश्वेश्वरय्या जयंती)'],
+      '09-17': ['मराठवाडा मुक्ती संग्राम दिन (१९४८)'],
+      '10-02': ['महात्मा गांधी जयंती (१८६९)', 'लाल बहादुर शास्त्री जयंती (१९०४)'],
+      '10-15': ['वाचन प्रेरणा दिन (महाराष्ट्र — डॉ. ए. पी. जे. अब्दुल कलाम जयंती)'],
+      '10-31': ['राष्ट्रीय एकता दिन (सरदार वल्लभभाई पटेल जयंती)'],
+      '11-11': ['राष्ट्रीय शिक्षण दिन (मौलाना अबुल कलाम आझाद जयंती)'],
+      '11-14': ['बाल दिन (पंडित जवाहरलाल नेहरू जयंती)'],
+      '11-26': ['भारतीय संविधान दिन (१९४९)'],
+      '11-28': ['महात्मा जोतीराव फुले पुण्यतिथी (१८९०)'],
+      '12-01': ['जागतिक एड्स दिन'],
+      '12-04': ['भारतीय नौदल दिन (छत्रपती शिवाजी महाराजांच्या आरमाराचा गौरव)'],
+      '12-06': ['भारतरत्न डॉ. बाबासाहेब आंबेडकर महापरिनिर्वाण दिन (१९५६)'],
+      '12-16': ['विजय दिन (१९७१)'],
+      '12-20': ['संत गाडगेबाबा पुण्यतिथी (१९५६)'],
+      '12-22': ['राष्ट्रीय गणित दिन (श्रीनिवास रामानुजन जयंती)'],
+      '12-24': ['राष्ट्रीय ग्राहक दिन'],
+      '12-25': ['नाताळ (Christmas)', 'सुशासन दिन']
+    };
+
+    const MARATHI_SUVICHAR = [
+      'यश हे एका दिवसात मिळत नाही, पण प्रामाणिक प्रयत्नांनी ते एक दिवस नक्की मिळते.',
+      'वेळेचा आदर करा; वेळ तुम्हाला नक्कीच सन्मान देईल.',
+      'स्वतःवर विश्वास ठेवा — अर्धी लढाई तुम्ही तिथेच जिंकली आहे.',
+      'अपयश म्हणजे शेवट नाही, तर अधिक चांगल्या सुरुवातीची पहिली पायरी आहे.',
+      'आजचा कठीण सराव, उद्याच्या शांत आणि यशस्वी आयुष्याची गुरुकिल्ली आहे.',
+      'जिद्द आणि सातत्य असेल, तर कोणतेही ध्येय अशक्य नसते.',
+      'मोठ्या स्वप्नांची सुरुवात नेहमी लहान, पण रोजच्या प्रामाणिक पावलांनी होते.'
+    ];
+
+    function toDevanagariDigits(num) {
+      const map = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+      return String(num).replace(/\d/g, d => map[Number(d)]);
+    }
+
+    function getDayOfYear(d) {
+      const start = new Date(d.getFullYear(), 0, 0);
+      return Math.floor((d - start) / 86400000);
+    }
+
+    function renderAffirmation() {
+      const mainEl = document.getElementById('dash-aff-main');
+      const subEl = document.getElementById('dash-aff-sub');
+      const tagEl = document.getElementById('dash-aff-tag');
+      const idxEl = document.getElementById('dash-aff-index');
+      if (!mainEl) return;
+
+      const base = getDayOfYear(new Date());
+      const idx = (base + (state.affirmationOffset || 0)) % DAILY_AFFIRMATIONS.length;
+      const item = DAILY_AFFIRMATIONS[idx];
+      mainEl.textContent = `"${item.main}"`;
+      if (subEl) subEl.textContent = item.sub;
+      if (tagEl) tagEl.textContent = item.tag;
+      if (idxEl) idxEl.textContent = `Thought ${idx + 1} / ${DAILY_AFFIRMATIONS.length}`;
+    }
+
+    window.nextAffirmation = () => {
+      state.affirmationOffset = ((state.affirmationOffset || 0) + 1) % DAILY_AFFIRMATIONS.length;
+      renderAffirmation();
+    };
+
+    window.shiftCalendarMonth = (delta) => {
+      let m = state.calMonth + delta;
+      let y = state.calYear;
+      if (m < 0) { m = 11; y--; }
+      if (m > 11) { m = 0; y++; }
+      state.calMonth = m;
+      state.calYear = y;
+      renderCalendar();
+    };
+
+    window.goCalendarToday = () => {
+      const now = new Date();
+      state.calYear = now.getFullYear();
+      state.calMonth = now.getMonth();
+      state.calSelectedDate = todayStr();
+      renderCalendar();
+    };
+
+    window.selectCalendarDate = (dateStr) => {
+      state.calSelectedDate = dateStr;
+      renderCalendar();
+    };
+
+    window.openSelectedCalDateInRoutine = () => {
+      state.weeklyDate = state.calSelectedDate || todayStr();
+      switchTab('schedule');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function renderCalendar() {
+      const titleEl = document.getElementById('dash-cal-title');
+      const gridEl = document.getElementById('dash-cal-grid');
+      if (!titleEl || !gridEl) return;
+
+      const y = state.calYear;
+      const m = state.calMonth;
+      const today = todayStr();
+      const sel = state.calSelectedDate || today;
+
+      titleEl.textContent = `${MARATHI_MONTHS[m]} ${toDevanagariDigits(y)}`;
+
+      const firstDay = new Date(y, m, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Mon=0 ... Sun=6
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < startOffset; i++) {
+        html += `<div class="h-10 sm:h-11 rounded-xl bg-slate-50/40 dark:bg-slate-800/20"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(y, m, d);
+        const ds = formatLocalDate(dt);
+        const mmdd = `${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const hasDin = !!MARATHI_DINVISHESH[mmdd];
+        const isPresent = !!state.attendance[ds];
+        const isToday = ds === today;
+        const isSel = ds === sel;
+        const isSun = dt.getDay() === 0;
+
+        let cls = 'relative h-10 sm:h-11 rounded-xl text-xs sm:text-sm font-semibold flex flex-col items-center justify-center transition cursor-pointer ';
+        if (isSel) {
+          cls += 'bg-amber-400 text-slate-950 shadow-sm ';
+        } else if (isToday) {
+          cls += 'bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300 border-2 border-brand-600 ';
+        } else {
+          cls += `hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-100 dark:border-slate-800 ${isSun ? 'text-rose-500' : 'text-slate-700 dark:text-slate-200'} `;
+        }
+
+        html += `
+          <button type="button" onclick="selectCalendarDate('${ds}')" class="${cls}" title="${ds}${hasDin ? ' — दिनविशेष' : ''}">
+            <span class="leading-none">${toDevanagariDigits(d)}</span>
+            <span class="mt-0.5 flex items-center gap-0.5 h-1.5">
+              ${isPresent ? `<span class="w-1.5 h-1.5 rounded-full ${isSel ? 'bg-slate-950' : 'bg-emerald-500'}"></span>` : ''}
+              ${hasDin ? `<span class="w-1.5 h-1.5 rounded-full ${isSel ? 'bg-rose-700' : 'bg-amber-500'}"></span>` : ''}
+            </span>
+          </button>
+        `;
+      }
+
+      gridEl.innerHTML = html;
+      renderDinvishesh(sel);
+    }
+
+    function renderDinvishesh(dateStr) {
+      const dateEl = document.getElementById('dash-din-date');
+      const badgeEl = document.getElementById('dash-din-year-badge');
+      const attBadge = document.getElementById('dash-din-att-badge');
+      const hrsBadge = document.getElementById('dash-din-hrs-badge');
+      const contentEl = document.getElementById('dash-din-content');
+      if (!dateEl || !contentEl) return;
+
+      const dt = parseLocalDate(dateStr);
+      const today = todayStr();
+      const mmdd = `${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      const wdName = MARATHI_WEEKDAYS[dt.getDay()];
+      const mName = MARATHI_MONTHS[dt.getMonth()];
+
+      dateEl.textContent = `${wdName}, ${toDevanagariDigits(dt.getDate())} ${mName} ${toDevanagariDigits(dt.getFullYear())}`;
+      if (badgeEl) badgeEl.textContent = dateStr === today ? 'आज' : `${toDevanagariDigits(dt.getDate())} ${mName}`;
+
+      const isPresent = !!state.attendance[dateStr];
+      if (attBadge) {
+        attBadge.textContent = isPresent ? '✓ हजेरी नोंदवली' : 'हजेरी नाही';
+        attBadge.className = isPresent
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-400 text-slate-950'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/20 text-white';
+      }
+
+      const hrs = getHoursForDate(dateStr).total;
+      if (hrsBadge) {
+        hrsBadge.textContent = `${hrs.toFixed(1)} / 8 hrs`;
+      }
+
+      const entries = MARATHI_DINVISHESH[mmdd];
+      if (entries && entries.length > 0) {
+        contentEl.innerHTML = entries.map(item => `
+          <div class="p-3 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 text-sm font-semibold leading-relaxed">
+            ✦ ${escapeHtml(item)}
+          </div>
+        `).join('');
+      } else {
+        const quote = MARATHI_SUVICHAR[getDayOfYear(dt) % MARATHI_SUVICHAR.length];
+        contentEl.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 space-y-1">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-white/80">आजचा सुविचार</p>
+            <p class="text-sm font-semibold leading-relaxed">"${escapeHtml(quote)}"</p>
+          </div>
+          <p class="text-[11px] text-white/80">या तारखेला नोंदवलेले स्थिर दिनविशेष नाही — सण/जयंतीसाठी पिवळा बिंदू (●) असलेल्या तारखा पहा.</p>
+        `;
+      }
     }
 
     function renderWeeklyChart() {

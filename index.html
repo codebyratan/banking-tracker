@@ -539,8 +539,8 @@
             <button type="button" id="timer-start-btn" onclick="toggleTimerStartPause()" class="py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition shadow-sm flex items-center justify-center gap-1.5">
               <span>▶ Start</span>
             </button>
-            <button type="button" onclick="recordTimerLap()" class="py-3 px-4 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm transition shadow-sm flex items-center justify-center gap-1.5">
-              <span>+ Next Puzzle</span>
+            <button type="button" id="timer-lap-btn" onclick="recordTimerLap()" class="py-3 px-4 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm transition shadow-sm flex items-center justify-center gap-1.5">
+              <span id="timer-lap-btn-label">+ Next Puzzle</span>
             </button>
             <button type="button" onclick="resetTimer()" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition flex items-center justify-center gap-1.5">
               <span>↺ Reset</span>
@@ -555,8 +555,8 @@
         <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h3 class="text-base font-bold">Puzzle / Set Splits</h3>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Tap "+ Next Puzzle" after each set</p>
+              <h3 id="laps-card-title" class="text-base font-bold">Puzzle Splits</h3>
+              <p id="laps-card-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Tap "+ Next Puzzle" after each puzzle</p>
             </div>
             <span id="laps-count-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">0 sets</span>
           </div>
@@ -1934,6 +1934,19 @@
       'GA & CA': 15,
       'Custom': 5
     };
+    const TOPIC_LAP_META = {
+      'Puzzle / Seating': { btn: '+ Next Puzzle', title: 'Puzzle Splits', unit: 'puzzle', units: 'puzzles' },
+      'DI Set':           { btn: '+ Next DI Set', title: 'DI Set Splits', unit: 'DI set', units: 'DI sets' },
+      'Speed Maths':      { btn: '+ Next Drill',  title: 'Speed Maths Splits', unit: 'drill', units: 'drills' },
+      'Reasoning Misc':   { btn: '+ Next Set',    title: 'Reasoning Misc Splits', unit: 'set', units: 'sets' },
+      'RC / English':     { btn: '+ Next Passage', title: 'English Splits', unit: 'passage', units: 'passages' },
+      'GA & CA':          { btn: '+ Next Topic',  title: 'GA & CA Splits', unit: 'topic', units: 'topics' },
+      'Custom':           { btn: '+ Next Lap',    title: 'Session Splits', unit: 'lap', units: 'laps' }
+    };
+    function getTopicLapMeta() {
+      const topic = document.getElementById('timer-topic')?.value || 'Puzzle / Seating';
+      return TOPIC_LAP_META[topic] || TOPIC_LAP_META['Custom'];
+    }
     const ROUTINE_TOPIC_MAP = {
       'tt-quant-class': 'Speed Maths',
       'tt-ga-ba': 'GA & CA',
@@ -2233,16 +2246,24 @@
       const onTargetEl = document.getElementById('laps-ontarget');
       if (!listEl) return;
 
+      const meta = getTopicLapMeta();
+      const lapBtnLabel = document.getElementById('timer-lap-btn-label');
+      const cardTitle = document.getElementById('laps-card-title');
+      const cardSub = document.getElementById('laps-card-subtitle');
+      if (lapBtnLabel) lapBtnLabel.textContent = meta.btn;
+      if (cardTitle) cardTitle.textContent = meta.title;
+      if (cardSub) cardSub.textContent = `Tap "${meta.btn}" after each ${meta.unit}`;
+
       const targetMin = parseFloat(document.getElementById('timer-target-min')?.value) || 3;
       const targetSec = targetMin * 60;
       const laps = timerState.laps;
 
-      if (badge) badge.textContent = `${laps.length} ${laps.length === 1 ? 'set' : 'sets'}`;
+      if (badge) badge.textContent = `${laps.length} ${laps.length === 1 ? meta.unit : meta.units}`;
       if (laps.length === 0) {
         if (avgEl) avgEl.textContent = '—';
         if (bestEl) bestEl.textContent = '—';
         if (onTargetEl) onTargetEl.textContent = '—';
-        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-10">Start the timer and click <b>+ Next Puzzle</b> to log each split time.</p>`;
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-10">Start the timer and click <b>${escapeHtml(meta.btn)}</b> to log each split time.</p>`;
         return;
       }
 

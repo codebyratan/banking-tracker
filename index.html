@@ -147,6 +147,10 @@
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         Daily Routine (8h)
       </button>
+      <button onclick="switchTab('weekly')" data-tab="weekly" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-2 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        Weekly Tracker (8h)
+      </button>
       <button onclick="switchTab('resources')" data-tab="resources" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-2 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
         Subjects & Resources
@@ -480,6 +484,80 @@
       </div>
     </div>
 
+    <!-- ==================== TAB 2B: 8-HOUR TIMETABLE & WEEKLY TRACKER ==================== -->
+    <section id="tab-weekly" class="hidden space-y-6">
+      <!-- Top Header & Controls -->
+      <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-widest text-amber-500">8 Hours/Day • 6 Days/Week (48 Hrs Target)</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5">The 8-Hour To-Do List & Weekly Tracker</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tick any study block below or in the weekly grid — both stay synced automatically in real time.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-2 py-1.5 rounded-xl">
+            <button type="button" onclick="shiftWeeklyDay(-1)" class="p-1 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="Previous day">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <input type="date" id="weekly-selected-date" onchange="setWeeklySelectedDate(this.value)" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer" />
+            <button type="button" onclick="shiftWeeklyDay(1)" class="p-1 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="Next day">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+          <button type="button" onclick="setWeeklyToday()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Today</button>
+          <button type="button" id="toggle-breaks-btn" onclick="toggleTimetableBreaks()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-amber-400 text-slate-700 dark:text-slate-200 transition">Show Breaks</button>
+        </div>
+      </div>
+
+      <!-- PART 1: The 8-Hour To-Do List (in the 10-Hour card format) -->
+      <div class="card bg-slate-950 dark:bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-md space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-1">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Daily Checklist • First-Attempt Bank Exam Plan</p>
+            <h3 class="text-xl sm:text-2xl font-black tracking-tight text-white uppercase">The 8-Hour To-Do List</h3>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="weekly-day-label" class="text-xs font-semibold text-slate-400">Today</span>
+            <span id="weekly-day-total-pill" class="px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs sm:text-sm font-black">0 / 8 HRS</span>
+          </div>
+        </div>
+        <div id="timetable-8h-list" class="space-y-2.5">
+          <!-- Populated by JS -->
+        </div>
+        <p class="text-[11px] text-slate-400 pt-1">
+          <span class="font-semibold text-slate-300">Note:</span> Click <span class="text-amber-400 font-semibold">Show Breaks</span> above to view wellness, meals, rest &amp; walk periods designed to prevent burnout across all 6 study days.
+        </p>
+      </div>
+
+      <!-- PART 2: Weekly Tracker Grid (Mon–Sun) -->
+      <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-950 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Tick It • Track It • Stay Consistent</p>
+            <h3 class="text-xl sm:text-2xl font-black tracking-tight uppercase">Weekly Tracker</h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="shiftWeeklyWeek(-1)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">← Prev Week</button>
+            <span id="weekly-range-label" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800/80 text-amber-300">—</span>
+            <button type="button" onclick="shiftWeeklyWeek(1)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Next Week →</button>
+            <span id="weekly-grand-total" class="px-3 py-1.5 rounded-lg text-xs font-black bg-emerald-500 text-slate-950">0 / 48 HRS</span>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left min-w-[680px]">
+            <thead id="weekly-tracker-thead">
+              <!-- Populated by JS -->
+            </thead>
+            <tbody id="weekly-tracker-tbody" class="divide-y divide-slate-200 dark:divide-slate-800">
+              <!-- Populated by JS -->
+            </tbody>
+            <tfoot id="weekly-tracker-tfoot">
+              <!-- Populated by JS -->
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== TAB 3: SUBJECTS & RESOURCES ==================== -->
     <section id="tab-resources" class="hidden space-y-6">
       <!-- Top Bar -->
@@ -770,7 +848,8 @@
         tasks: state.tasks,
         attendance: state.attendance,
         resources: state.resources,
-        mocks: state.mocks
+        mocks: state.mocks,
+        weeklyChecklist: state.weeklyChecklist
       };
       if (state.user && state.userId) {
         writeLocalData(userCacheKey(state.userId), payload);
@@ -784,13 +863,122 @@
       if (!d) return false;
       return (d.tasks && d.tasks.length > 0)
         || (d.mocks && d.mocks.length > 0)
-        || (d.attendance && Object.keys(d.attendance).length > 0);
+        || (d.attendance && Object.keys(d.attendance).length > 0)
+        || (d.weeklyChecklist && Object.keys(d.weeklyChecklist).length > 0);
     }
+
+    const TIMETABLE_8H = [
+      {
+        id: 'tt-quant-class',
+        type: 'study',
+        time: '7:00 AM – 9:00 AM',
+        title: 'Quant / Maths (Calc + Class)',
+        shortTitle: 'Quant / Maths (Calc + Class)',
+        subtitle: '30m calculation & daily notes revision • 1–1.5h class • 10–15m quick revision',
+        hours: 2,
+        durationLabel: '2 HRS',
+        accent: '#f59e0b',
+        badgeText: '#0f172a'
+      },
+      {
+        id: 'tt-ga-ba',
+        type: 'study',
+        time: '9:00 AM – 10:00 AM',
+        title: 'Banking Awareness / CA',
+        shortTitle: 'Banking Awareness / CA',
+        subtitle: 'Static concepts initially, later shifting to current affairs',
+        hours: 1,
+        durationLabel: '1 HR',
+        accent: '#14b8a6',
+        badgeText: '#0f172a'
+      },
+      {
+        id: 'tt-eng-class',
+        type: 'study',
+        time: '10:30 AM – 11:30 AM',
+        title: 'English (Class)',
+        shortTitle: 'English (Class)',
+        subtitle: 'Attend an English class (grammar or topic-wise questions)',
+        hours: 1,
+        durationLabel: '1 HR',
+        accent: '#22c55e',
+        badgeText: '#0f172a'
+      },
+      {
+        id: 'tt-reas-class',
+        type: 'study',
+        time: '11:30 AM – 12:30 PM',
+        title: 'Reasoning (Class + Review)',
+        shortTitle: 'Reasoning (Class + Review)',
+        subtitle: '45–50m reasoning class • 10m quick review afterward',
+        hours: 1,
+        durationLabel: '1 HR',
+        accent: '#ec4899',
+        badgeText: '#ffffff'
+      },
+      {
+        id: 'tt-quant-prac',
+        type: 'study',
+        time: '3:30 PM – 4:30 PM',
+        title: 'Quant / Maths Practice',
+        shortTitle: 'Quant / Maths Practice',
+        subtitle: 'Practice sheets, flash cards, or revision',
+        hours: 1,
+        durationLabel: '1 HR',
+        accent: '#f97316',
+        badgeText: '#0f172a'
+      },
+      {
+        id: 'tt-reas-prac',
+        type: 'study',
+        time: '4:40 PM – 5:40 PM',
+        title: 'Reasoning Practice',
+        shortTitle: 'Reasoning Practice',
+        subtitle: 'Daily reasoning questions, puzzles & seating practice',
+        hours: 1,
+        durationLabel: '1 HR',
+        accent: '#8b5cf6',
+        badgeText: '#ffffff'
+      },
+      {
+        id: 'tt-eng-prac',
+        type: 'study',
+        time: '6:10 PM – 7:20 PM',
+        title: 'English Practice & Editorial',
+        shortTitle: 'English Practice & Editorial',
+        subtitle: 'Grammar & practice questions early on, then editorial reading & sheets',
+        hours: 1,
+        durationLabel: '1 HR',
+        accent: '#84cc16',
+        badgeText: '#0f172a'
+      }
+    ];
+
+    const TIMETABLE_FULL_DAY = [
+      { type: 'break', time: '6:30 AM – 7:00 AM', title: 'Morning Routine', subtitle: 'Wake up & 10 min meditation or yoga to build calmness and avoid exam panic', durationLabel: '30 MIN' },
+      TIMETABLE_8H[0],
+      TIMETABLE_8H[1],
+      { type: 'break', time: '10:00 AM – 10:30 AM', title: 'Break', subtitle: 'Breakfast, walking, or refreshing', durationLabel: '30 MIN' },
+      TIMETABLE_8H[2],
+      TIMETABLE_8H[3],
+      { type: 'break', time: '12:30 PM – 1:30 PM', title: 'Lunch Break', subtitle: 'Freshen up and have lunch', durationLabel: '1 HR' },
+      { type: 'break', time: '1:30 PM – 2:00 PM', title: 'Personal Time', subtitle: 'Watch long-form content (show/series) rather than short-form content', durationLabel: '30 MIN' },
+      { type: 'break', time: '2:00 PM – 3:00 PM', title: 'Rest', subtitle: 'Rest or take a nap', durationLabel: '1 HR' },
+      { type: 'break', time: '3:00 PM – 3:30 PM', title: 'Break', subtitle: 'Take a short walk or move around', durationLabel: '30 MIN' },
+      TIMETABLE_8H[4],
+      { type: 'break', time: '4:30 PM – 4:40 PM', title: 'Short Break', subtitle: 'Quick break to rest your eyes and walk', durationLabel: '10 MIN' },
+      TIMETABLE_8H[5],
+      { type: 'break', time: '5:40 PM – 6:10 PM', title: 'Evening Walk', subtitle: 'Mandatory 30-minute evening walk to prevent burnout', durationLabel: '30 MIN' },
+      TIMETABLE_8H[6]
+    ];
 
     const state = {
       user: null,
       userId: null,
       selectedDate: todayStr(),
+      weeklyDate: todayStr(),
+      showBreaks: false,
+      weeklyChecklist: {}, // { 'YYYY-MM-DD': { 'tt-quant-class': true, ... } }
       tasks: [],        // { id, date, slot, title, duration, subject, completed }
       attendance: {},   // { 'YYYY-MM-DD': true }
       resources: [],    // { id, subject, teacher, title, url, status, notes }
@@ -954,11 +1142,13 @@
         state.attendance = local.attendance || {};
         state.resources = Array.isArray(local.resources) && local.resources.length ? local.resources : [...DEFAULT_RESOURCES];
         state.mocks = Array.isArray(local.mocks) ? local.mocks : [];
+        state.weeklyChecklist = local.weeklyChecklist || {};
       } else {
         state.tasks = [];
         state.attendance = {};
         state.resources = [...DEFAULT_RESOURCES];
         state.mocks = [];
+        state.weeklyChecklist = {};
       }
       renderAll();
     }
@@ -1069,6 +1259,7 @@
               state.attendance = cached.attendance || {};
               state.resources = Array.isArray(cached.resources) && cached.resources.length ? cached.resources : [];
               state.mocks = Array.isArray(cached.mocks) ? cached.mocks : [];
+              state.weeklyChecklist = cached.weeklyChecklist || {};
               renderAll();
             }
             setSyncStatus('syncing', 'Syncing...');
@@ -1163,13 +1354,24 @@
           applyTheme(snap.data().theme);
         }
       }, (err) => onSyncError('Settings', err)));
+
+      // 6. Weekly Checklist listener (8-hour timetable ticks per date)
+      activeUnsubs.push(onSnapshot(collection(db, ...base, 'weeklyChecklist'), (snap) => {
+        const map = {};
+        snap.docs.forEach(d => { map[d.id] = d.data() || {}; });
+        state.weeklyChecklist = map;
+        persistCurrentState();
+        onSyncOk();
+        renderWeeklyTracker();
+      }, (err) => onSyncError('Weekly Checklist', err)));
     }
 
     // ==================== NAVIGATION ====================
     window.switchTab = (tabName) => {
-      ['dashboard', 'schedule', 'resources', 'mocks'].forEach(t => {
+      ['dashboard', 'schedule', 'weekly', 'resources', 'mocks'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
         const btn = document.querySelector(`[data-tab="${t}"]`);
+        if (!sec || !btn) return;
         if (t === tabName) {
           sec.classList.remove('hidden');
           btn.classList.add('border-brand-600', 'text-brand-600', 'dark:text-brand-400', 'font-semibold');
@@ -1181,6 +1383,7 @@
         }
       });
       if (tabName === 'dashboard') renderWeeklyChart();
+      if (tabName === 'weekly') renderWeeklyTracker();
       if (tabName === 'mocks') renderMockChart();
     };
 
@@ -1511,6 +1714,252 @@
       });
 
       document.getElementById('routine-total-hours').textContent = `${totalDone.toFixed(1)} / 8.0 hrs`;
+    }
+
+    // ==================== 8-HOUR TIMETABLE & WEEKLY TRACKER ====================
+    function parseLocalDate(ds) {
+      const [y, m, d] = (ds || todayStr()).split('-').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+
+    function getMondayOfWeek(ds) {
+      const dt = parseLocalDate(ds);
+      const day = dt.getDay(); // 0=Sun, 1=Mon
+      const diff = day === 0 ? -6 : 1 - day;
+      dt.setDate(dt.getDate() + diff);
+      return dt;
+    }
+
+    function formatShortDate(d) {
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+    }
+
+    window.setWeeklySelectedDate = (ds) => {
+      if (!ds) return;
+      state.weeklyDate = ds;
+      renderWeeklyTracker();
+    };
+
+    window.setWeeklyToday = () => {
+      state.weeklyDate = todayStr();
+      renderWeeklyTracker();
+    };
+
+    window.shiftWeeklyDay = (deltaDays) => {
+      const dt = parseLocalDate(state.weeklyDate);
+      dt.setDate(dt.getDate() + deltaDays);
+      state.weeklyDate = formatLocalDate(dt);
+      renderWeeklyTracker();
+    };
+
+    window.shiftWeeklyWeek = (deltaWeeks) => {
+      const dt = parseLocalDate(state.weeklyDate);
+      dt.setDate(dt.getDate() + deltaWeeks * 7);
+      state.weeklyDate = formatLocalDate(dt);
+      renderWeeklyTracker();
+    };
+
+    window.toggleTimetableBreaks = () => {
+      state.showBreaks = !state.showBreaks;
+      const btn = document.getElementById('toggle-breaks-btn');
+      if (btn) {
+        btn.textContent = state.showBreaks ? 'Hide Breaks' : 'Show Breaks';
+        btn.className = state.showBreaks
+          ? 'px-3 py-2 rounded-xl text-xs font-semibold border border-amber-400 bg-amber-400 text-slate-950 transition'
+          : 'px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-amber-400 text-slate-700 dark:text-slate-200 transition';
+      }
+      renderWeeklyTracker();
+    };
+
+    window.toggleWeeklyCheck = async (dateStr, itemId) => {
+      const existing = state.weeklyChecklist[dateStr] || {};
+      const nextVal = !existing[itemId];
+      const updatedDay = { ...existing, [itemId]: nextVal };
+      if (!nextVal) delete updatedDay[itemId];
+
+      state.weeklyChecklist[dateStr] = updatedDay;
+      persistCurrentState();
+      renderWeeklyTracker();
+
+      if (state.user && db) {
+        try {
+          await setDoc(
+            doc(db, 'artifacts', appId, 'users', state.userId, 'weeklyChecklist', dateStr),
+            updatedDay
+          );
+        } catch (err) {
+          setAuthError(explainFirebaseError(err));
+          setSyncStatus('err', 'Sync Error');
+          showToast('Error syncing weekly tracker', 'error');
+        }
+      }
+    };
+
+    function getWeeklyDayHours(dateStr) {
+      const dayMap = state.weeklyChecklist[dateStr] || {};
+      return TIMETABLE_8H.reduce((sum, item) => sum + (dayMap[item.id] ? item.hours : 0), 0);
+    }
+
+    function renderWeeklyTracker() {
+      const dateInput = document.getElementById('weekly-selected-date');
+      const listEl = document.getElementById('timetable-8h-list');
+      const thead = document.getElementById('weekly-tracker-thead');
+      const tbody = document.getElementById('weekly-tracker-tbody');
+      const tfoot = document.getElementById('weekly-tracker-tfoot');
+      if (!listEl || !thead || !tbody || !tfoot) return;
+
+      const selDate = state.weeklyDate || todayStr();
+      const today = todayStr();
+      if (dateInput) dateInput.value = selDate;
+
+      // Day label & total pill
+      const selDayLabel = document.getElementById('weekly-day-label');
+      if (selDayLabel) {
+        selDayLabel.textContent = selDate === today
+          ? `Today (${formatShortDate(parseLocalDate(selDate))})`
+          : parseLocalDate(selDate).toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short' });
+      }
+      const selDayHrs = getWeeklyDayHours(selDate);
+      const dayPill = document.getElementById('weekly-day-total-pill');
+      if (dayPill) {
+        dayPill.textContent = `${selDayHrs} / 8 HRS`;
+        dayPill.className = selDayHrs >= 8
+          ? 'px-3.5 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black'
+          : 'px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs sm:text-sm font-black';
+      }
+
+      // Render 8-Hour To-Do List in the 10-Hour card format
+      const selDayMap = state.weeklyChecklist[selDate] || {};
+      const rowsToShow = state.showBreaks ? TIMETABLE_FULL_DAY : TIMETABLE_8H;
+      listEl.innerHTML = rowsToShow.map(item => {
+        if (item.type === 'break') {
+          return `
+            <div class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-800/80 border-l-4 border-l-slate-600">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-5 h-5 rounded-md border border-dashed border-slate-600 flex items-center justify-center text-[10px] text-slate-400 shrink-0">☕</span>
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-semibold text-slate-300 truncate">${escapeHtml(item.title)} <span class="text-[11px] font-normal text-slate-500">• ${escapeHtml(item.time)}</span></p>
+                  <p class="text-[11px] text-slate-500 truncate">${escapeHtml(item.subtitle)}</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-bold whitespace-nowrap shrink-0">${escapeHtml(item.durationLabel)}</span>
+            </div>
+          `;
+        }
+
+        const checked = !!selDayMap[item.id];
+        return `
+          <button type="button" onclick="toggleWeeklyCheck('${selDate}', '${item.id}')" class="w-full text-left flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl bg-slate-900 hover:bg-slate-800/90 border border-slate-800 border-l-[6px] transition group cursor-pointer ${checked ? 'opacity-70' : ''}" style="border-left-color: ${item.accent};">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <span class="w-6 h-6 rounded-md border-2 flex items-center justify-center shrink-0 transition" style="${checked ? `background-color: ${item.accent}; border-color: ${item.accent}; color: ${item.badgeText};` : 'border-color: #cbd5e1; background-color: transparent;'}">
+                ${checked ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </span>
+              <div class="min-w-0">
+                <p class="text-sm sm:text-base font-bold text-white leading-snug ${checked ? 'line-through text-slate-400' : ''}">${escapeHtml(item.title)}</p>
+                <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5 leading-snug">
+                  <span class="font-semibold text-slate-300">${escapeHtml(item.time)}</span> • ${escapeHtml(item.subtitle)}
+                </p>
+              </div>
+            </div>
+            <span class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-black whitespace-nowrap shrink-0 shadow-sm" style="background-color: ${item.accent}; color: ${item.badgeText};">${escapeHtml(item.durationLabel)}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Build Mon–Sun dates for the selected week
+      const monday = getMondayOfWeek(selDate);
+      const dayNames = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+      const weekDates = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        weekDates.push({ name: dayNames[i], date: d, str: formatLocalDate(d) });
+      }
+
+      const rangeLabel = document.getElementById('weekly-range-label');
+      if (rangeLabel) {
+        rangeLabel.textContent = `${formatShortDate(weekDates[0].date)} – ${formatShortDate(weekDates[6].date)}`;
+      }
+
+      // Header row (amber header matching Image 1)
+      thead.innerHTML = `
+        <tr class="bg-amber-400 text-slate-950">
+          <th class="px-4 py-3 text-xs sm:text-sm font-black uppercase tracking-wider min-w-[230px]">TASK</th>
+          ${weekDates.map(wd => {
+            const isSel = wd.str === selDate;
+            const isToday = wd.str === today;
+            return `
+              <th class="px-2 py-2.5 text-center border-l border-amber-500/40">
+                <button type="button" onclick="setWeeklySelectedDate('${wd.str}')" class="w-full py-1 px-1.5 rounded-lg transition cursor-pointer ${isSel ? 'bg-slate-950 text-amber-400' : 'hover:bg-amber-300'}" title="Select ${wd.str}">
+                  <div class="text-xs font-black tracking-wide">${wd.name}</div>
+                  <div class="text-[10px] font-bold ${isSel ? 'text-slate-300' : isToday ? 'text-slate-950 underline' : 'text-slate-800/80'}">${wd.date.getDate()} ${wd.date.toLocaleDateString('en-IN', { month: 'short' })}</div>
+                </button>
+              </th>
+            `;
+          }).join('')}
+        </tr>
+      `;
+
+      // Task rows
+      tbody.innerHTML = TIMETABLE_8H.map(item => `
+        <tr class="bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+          <td class="px-4 py-3 border-r border-slate-200 dark:border-slate-800">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${item.accent};"></span>
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 leading-tight">${escapeHtml(item.shortTitle)}</p>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(item.time)} • ${escapeHtml(item.durationLabel)}</p>
+              </div>
+            </div>
+          </td>
+          ${weekDates.map(wd => {
+            const checked = !!((state.weeklyChecklist[wd.str] || {})[item.id]);
+            const colHighlight = wd.str === selDate ? 'bg-amber-50/60 dark:bg-amber-500/5' : '';
+            return `
+              <td class="px-2 py-3 text-center border-r last:border-r-0 border-slate-200 dark:border-slate-800 ${colHighlight}">
+                <button type="button" onclick="toggleWeeklyCheck('${wd.str}', '${item.id}')" class="w-7 h-7 mx-auto rounded-md border-2 flex items-center justify-center transition cursor-pointer ${checked ? '' : 'border-slate-400 dark:border-slate-500 hover:border-amber-500 bg-white dark:bg-slate-800'}" style="${checked ? `background-color: ${item.accent}; border-color: ${item.accent}; color: ${item.badgeText};` : ''}" aria-label="${escapeHtml(item.title)} on ${wd.str}" title="${wd.name} — ${escapeHtml(item.title)} (${item.durationLabel})">
+                  ${checked ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                </button>
+              </td>
+            `;
+          }).join('')}
+        </tr>
+      `).join('');
+
+      // TOTAL HOURS footer row
+      let weekTotal = 0;
+      const dayTotals = weekDates.map(wd => {
+        const hrs = getWeeklyDayHours(wd.str);
+        weekTotal += hrs;
+        return hrs;
+      });
+      const grandTotalEl = document.getElementById('weekly-grand-total');
+      if (grandTotalEl) {
+        grandTotalEl.textContent = `${weekTotal} / 48 HRS`;
+      }
+
+      tfoot.innerHTML = `
+        <tr class="bg-slate-50 dark:bg-slate-800/70 border-t-2 border-slate-300 dark:border-slate-700">
+          <td class="px-4 py-3 text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white border-r border-slate-200 dark:border-slate-700">
+            TOTAL HOURS
+            <span class="block text-[10px] font-semibold normal-case text-slate-500 dark:text-slate-400">Daily target: 8 hrs</span>
+          </td>
+          ${dayTotals.map((hrs, idx) => {
+            const wd = weekDates[idx];
+            const isSel = wd.str === selDate;
+            const colorClass = hrs >= 8
+              ? 'text-emerald-600 dark:text-emerald-400'
+              : hrs > 0
+                ? 'text-amber-600 dark:text-amber-400'
+                : 'text-slate-400 dark:text-slate-500';
+            return `
+              <td class="px-2 py-3 text-center text-xs sm:text-sm font-black border-r last:border-r-0 border-slate-200 dark:border-slate-700 ${isSel ? 'bg-amber-50/80 dark:bg-amber-500/10' : ''} ${colorClass}">
+                ${hrs}h
+              </td>
+            `;
+          }).join('')}
+        </tr>
+      `;
     }
 
     // ==================== RESOURCES ====================
@@ -1880,7 +2329,8 @@
           tasks: state.tasks,
           attendance: state.attendance,
           resources: state.resources,
-          mocks: state.mocks
+          mocks: state.mocks,
+          weeklyChecklist: state.weeklyChecklist
         }, null, 2)], { type: 'application/json' });
         downloadBlob(blob, `banking-prep-2027-backup-${todayStr()}.json`);
         showToast('JSON Backup downloaded!', 'success');
@@ -1974,6 +2424,11 @@
         for (const m of (guest.mocks || [])) {
           await setDoc(doc(db, ...base, 'mocks', m.id), m);
         }
+        for (const [date, dayObj] of Object.entries(guest.weeklyChecklist || {})) {
+          if (dayObj && Object.keys(dayObj).length > 0) {
+            await setDoc(doc(db, ...base, 'weeklyChecklist', date), dayObj);
+          }
+        }
         localStorage.removeItem(GUEST_STORAGE_KEY);
         document.getElementById('migrate-local-box').classList.add('hidden');
         setSyncStatus('ok', 'Cloud Synced');
@@ -2022,6 +2477,7 @@
     function renderAll() {
       renderDashboard();
       renderSchedule();
+      renderWeeklyTracker();
       renderResources();
       renderMocks();
     }

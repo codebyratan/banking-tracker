@@ -144,12 +144,8 @@
         Dashboard
       </button>
       <button onclick="switchTab('schedule')" data-tab="schedule" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-2 transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        Daily Routine (8h)
-      </button>
-      <button onclick="switchTab('weekly')" data-tab="weekly" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-2 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-        Weekly Tracker (8h)
+        Daily Routine (8h)
       </button>
       <button onclick="switchTab('resources')" data-tab="resources" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-2 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
@@ -288,15 +284,15 @@
           <div class="mt-4 grid grid-cols-3 gap-2 text-center">
             <div class="p-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/20">
               <p class="text-[11px] font-medium text-amber-700 dark:text-amber-300">Morning</p>
-              <p id="dash-slot-morning" class="text-xs font-bold text-amber-900 dark:text-amber-200 mt-0.5">0 / 3h</p>
+              <p id="dash-slot-morning" class="text-xs font-bold text-amber-900 dark:text-amber-200 mt-0.5">0 / 5h</p>
             </div>
             <div class="p-2 rounded-xl bg-sky-50 dark:bg-sky-500/10 border border-sky-100 dark:border-sky-500/20">
               <p class="text-[11px] font-medium text-sky-700 dark:text-sky-300">Afternoon</p>
-              <p id="dash-slot-afternoon" class="text-xs font-bold text-sky-900 dark:text-sky-200 mt-0.5">0 / 2h</p>
+              <p id="dash-slot-afternoon" class="text-xs font-bold text-sky-900 dark:text-sky-200 mt-0.5">0 / 1h</p>
             </div>
             <div class="p-2 rounded-xl bg-violet-50 dark:bg-violet-500/10 border border-violet-100 dark:border-violet-500/20">
               <p class="text-[11px] font-medium text-violet-700 dark:text-violet-300">Evening</p>
-              <p id="dash-slot-evening" class="text-xs font-bold text-violet-900 dark:text-violet-200 mt-0.5">0 / 3h</p>
+              <p id="dash-slot-evening" class="text-xs font-bold text-violet-900 dark:text-violet-200 mt-0.5">0 / 2h</p>
             </div>
           </div>
         </div>
@@ -359,133 +355,8 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: DAILY ROUTINE (3 SLOTS) ==================== -->
+    <!-- ==================== TAB 2: DAILY ROUTINE (8-HOUR TO-DO & WEEKLY TRACKER) ==================== -->
     <section id="tab-schedule" class="hidden space-y-6">
-      <!-- Date Picker & Summary Header -->
-      <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <label for="routine-date" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Routine Date:</label>
-          <input type="date" id="routine-date" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
-          <button onclick="setRoutineToday()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Today</button>
-        </div>
-        <div class="flex items-center gap-4">
-          <div class="text-right">
-            <p class="text-[11px] uppercase font-semibold tracking-wider text-slate-500">Logged Hours</p>
-            <p id="routine-total-hours" class="text-lg font-extrabold text-brand-600 dark:text-brand-400">0.0 / 8.0 hrs</p>
-          </div>
-          <button onclick="addTaskModalOpen('morning')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition shadow-sm flex items-center gap-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            Add Task
-          </button>
-        </div>
-      </div>
-
-      <!-- 3 Slots Grid: Morning (3h), Afternoon (2h), Evening (3h) -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Morning Slot -->
-        <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col">
-          <div class="p-4 bg-amber-50/80 dark:bg-amber-500/10 border-b border-amber-100 dark:border-amber-500/20 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-              <span class="text-xl">🌅</span>
-              <div>
-                <h3 class="font-bold text-sm text-amber-900 dark:text-amber-200">Morning Session</h3>
-                <p class="text-xs text-amber-700 dark:text-amber-300/80">Target: 3 Hours</p>
-              </div>
-            </div>
-            <span id="slot-badge-morning" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-300 shadow-sm">0 / 3h</span>
-          </div>
-          <div id="tasks-morning" class="p-4 space-y-2.5 flex-1 min-h-[180px]"></div>
-          <div class="p-3 border-t border-slate-100 dark:border-slate-800">
-            <button onclick="addTaskModalOpen('morning')" class="w-full py-2 rounded-xl text-xs font-semibold border border-dashed border-slate-300 dark:border-slate-700 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400 transition">+ Add Morning Task</button>
-          </div>
-        </div>
-
-        <!-- Afternoon Slot -->
-        <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col">
-          <div class="p-4 bg-sky-50/80 dark:bg-sky-500/10 border-b border-sky-100 dark:border-sky-500/20 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-              <span class="text-xl">☀️</span>
-              <div>
-                <h3 class="font-bold text-sm text-sky-900 dark:text-sky-200">Afternoon Session</h3>
-                <p class="text-xs text-sky-700 dark:text-sky-300/80">Target: 2 Hours</p>
-              </div>
-            </div>
-            <span id="slot-badge-afternoon" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 text-sky-700 dark:text-sky-300 shadow-sm">0 / 2h</span>
-          </div>
-          <div id="tasks-afternoon" class="p-4 space-y-2.5 flex-1 min-h-[180px]"></div>
-          <div class="p-3 border-t border-slate-100 dark:border-slate-800">
-            <button onclick="addTaskModalOpen('afternoon')" class="w-full py-2 rounded-xl text-xs font-semibold border border-dashed border-slate-300 dark:border-slate-700 hover:border-sky-400 hover:text-sky-600 dark:hover:text-sky-400 transition">+ Add Afternoon Task</button>
-          </div>
-        </div>
-
-        <!-- Evening Slot -->
-        <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col">
-          <div class="p-4 bg-violet-50/80 dark:bg-violet-500/10 border-b border-violet-100 dark:border-violet-500/20 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-              <span class="text-xl">🌙</span>
-              <div>
-                <h3 class="font-bold text-sm text-violet-900 dark:text-violet-200">Evening Session</h3>
-                <p class="text-xs text-violet-700 dark:text-violet-300/80">Target: 3 Hours</p>
-              </div>
-            </div>
-            <span id="slot-badge-evening" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 text-violet-700 dark:text-violet-300 shadow-sm">0 / 3h</span>
-          </div>
-          <div id="tasks-evening" class="p-4 space-y-2.5 flex-1 min-h-[180px]"></div>
-          <div class="p-3 border-t border-slate-100 dark:border-slate-800">
-            <button onclick="addTaskModalOpen('evening')" class="w-full py-2 rounded-xl text-xs font-semibold border border-dashed border-slate-300 dark:border-slate-700 hover:border-violet-400 hover:text-violet-600 dark:hover:text-violet-400 transition">+ Add Evening Task</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Add Task Modal -->
-    <div id="task-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-bold">Add Daily Task</h3>
-          <button onclick="closeTaskModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-        <form id="task-form" onsubmit="handleSaveTask(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Task Title</label>
-            <input type="text" id="task-title" required placeholder="e.g., Arithmetic Revision - Ashish Arora" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Session Slot</label>
-              <select id="task-slot" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-                <option value="morning">Morning (3h)</option>
-                <option value="afternoon">Afternoon (2h)</option>
-                <option value="evening">Evening (3h)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Duration (Hours)</label>
-              <input type="number" id="task-duration" step="0.25" min="0.25" max="6" value="1" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Subject</label>
-            <select id="task-subject" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-              <option value="Quant">Quant</option>
-              <option value="Reasoning">Reasoning</option>
-              <option value="English">English</option>
-              <option value="GA & CA">GA & CA</option>
-              <option value="Mock Test">Mock Test</option>
-            </select>
-          </div>
-          <div class="pt-2 flex justify-end gap-2">
-            <button type="button" onclick="closeTaskModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Cancel</button>
-            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white transition">Save Task</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- ==================== TAB 2B: 8-HOUR TIMETABLE & WEEKLY TRACKER ==================== -->
-    <section id="tab-weekly" class="hidden space-y-6">
       <!-- Top Header & Controls -->
       <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
@@ -1363,12 +1234,14 @@
         persistCurrentState();
         onSyncOk();
         renderWeeklyTracker();
+        renderDashboard();
       }, (err) => onSyncError('Weekly Checklist', err)));
     }
 
     // ==================== NAVIGATION ====================
     window.switchTab = (tabName) => {
-      ['dashboard', 'schedule', 'weekly', 'resources', 'mocks'].forEach(t => {
+      if (tabName === 'weekly') tabName = 'schedule';
+      ['dashboard', 'schedule', 'resources', 'mocks'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
         const btn = document.querySelector(`[data-tab="${t}"]`);
         if (!sec || !btn) return;
@@ -1383,7 +1256,7 @@
         }
       });
       if (tabName === 'dashboard') renderWeeklyChart();
-      if (tabName === 'weekly') renderWeeklyTracker();
+      if (tabName === 'schedule') renderWeeklyTracker();
       if (tabName === 'mocks') renderMockChart();
     };
 
@@ -1430,10 +1303,18 @@
 
     // ==================== RENDER DASHBOARD ====================
     function getHoursForDate(dateStr) {
-      const dayTasks = state.tasks.filter(t => t.date === dateStr && t.completed);
-      const morning = dayTasks.filter(t => t.slot === 'morning').reduce((s, t) => s + Number(t.duration || 0), 0);
-      const afternoon = dayTasks.filter(t => t.slot === 'afternoon').reduce((s, t) => s + Number(t.duration || 0), 0);
-      const evening = dayTasks.filter(t => t.slot === 'evening').reduce((s, t) => s + Number(t.duration || 0), 0);
+      const dayMap = state.weeklyChecklist[dateStr] || {};
+      const morningIds = ['tt-quant-class', 'tt-ga-ba', 'tt-eng-class', 'tt-reas-class'];
+      const afternoonIds = ['tt-quant-prac'];
+      const eveningIds = ['tt-reas-prac', 'tt-eng-prac'];
+
+      const sumIds = (ids) => TIMETABLE_8H
+        .filter(item => ids.includes(item.id) && dayMap[item.id])
+        .reduce((s, item) => s + item.hours, 0);
+
+      const morning = sumIds(morningIds);
+      const afternoon = sumIds(afternoonIds);
+      const evening = sumIds(eveningIds);
       return { morning, afternoon, evening, total: morning + afternoon + evening };
     }
 
@@ -1463,9 +1344,9 @@
       document.getElementById('dash-today-hours').textContent = hrs.total.toFixed(1);
       document.getElementById('dash-today-pct').textContent = `${pct}%`;
       document.getElementById('dash-today-bar').style.width = `${pct}%`;
-      document.getElementById('dash-slot-morning').textContent = `${hrs.morning.toFixed(1)} / 3h`;
-      document.getElementById('dash-slot-afternoon').textContent = `${hrs.afternoon.toFixed(1)} / 2h`;
-      document.getElementById('dash-slot-evening').textContent = `${hrs.evening.toFixed(1)} / 3h`;
+      document.getElementById('dash-slot-morning').textContent = `${hrs.morning.toFixed(1)} / 5h`;
+      document.getElementById('dash-slot-afternoon').textContent = `${hrs.afternoon.toFixed(1)} / 1h`;
+      document.getElementById('dash-slot-evening').textContent = `${hrs.evening.toFixed(1)} / 2h`;
 
       // Mock Quick Stats
       document.getElementById('dash-mock-count').textContent = `${state.mocks.length} tests logged`;
@@ -1581,141 +1462,6 @@
       });
     }
 
-    // ==================== DAILY ROUTINE ====================
-    const dateInput = document.getElementById('routine-date');
-    dateInput.value = state.selectedDate;
-    dateInput.addEventListener('change', (e) => {
-      state.selectedDate = e.target.value || todayStr();
-      renderSchedule();
-    });
-
-    window.setRoutineToday = () => {
-      state.selectedDate = todayStr();
-      dateInput.value = state.selectedDate;
-      renderSchedule();
-    };
-
-    window.addTaskModalOpen = (slot) => {
-      document.getElementById('task-slot').value = slot;
-      document.getElementById('task-title').value = '';
-      document.getElementById('task-duration').value = 1;
-      const m = document.getElementById('task-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    };
-    window.closeTaskModal = () => {
-      const m = document.getElementById('task-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    };
-
-    window.handleSaveTask = async (e) => {
-      e.preventDefault();
-      const id = 'task_' + Date.now();
-      const task = {
-        id,
-        date: state.selectedDate,
-        slot: document.getElementById('task-slot').value,
-        title: document.getElementById('task-title').value.trim(),
-        duration: parseFloat(document.getElementById('task-duration').value) || 1,
-        subject: document.getElementById('task-subject').value,
-        completed: false
-      };
-      closeTaskModal();
-
-      if (state.user && db) {
-        try {
-          await setDoc(doc(db, 'artifacts', appId, 'users', state.userId, 'tasks', id), task);
-          showToast('Task added!', 'success');
-        } catch (err) {
-          setAuthError(explainFirebaseError(err));
-          setSyncStatus('err', 'Sync Error');
-          showToast('Error saving task to cloud', 'error');
-        }
-      } else {
-        state.tasks.push(task);
-        persistCurrentState();
-        showToast('Task saved locally! Sign in to sync.', 'info');
-        renderAll();
-      }
-    };
-
-    window.toggleTaskComplete = async (id) => {
-      const task = state.tasks.find(t => t.id === id);
-      if (!task) return;
-      const next = !task.completed;
-      if (state.user && db) {
-        try {
-          await setDoc(doc(db, 'artifacts', appId, 'users', state.userId, 'tasks', id), { ...task, completed: next });
-        } catch (err) {
-          setAuthError(explainFirebaseError(err));
-          setSyncStatus('err', 'Sync Error');
-          showToast('Sync error', 'error');
-        }
-      } else {
-        task.completed = next;
-        persistCurrentState();
-        renderAll();
-      }
-    };
-
-    window.deleteTask = (id) => {
-      askConfirm('Delete Task', 'Remove this task from your daily routine?', async () => {
-        if (state.user && db) {
-          try {
-            await deleteDoc(doc(db, 'artifacts', appId, 'users', state.userId, 'tasks', id));
-            showToast('Task deleted', 'info');
-          } catch (err) {
-            setAuthError(explainFirebaseError(err));
-            setSyncStatus('err', 'Sync Error');
-            showToast('Error deleting task', 'error');
-          }
-        } else {
-          state.tasks = state.tasks.filter(t => t.id !== id);
-          persistCurrentState();
-          renderAll();
-        }
-      });
-    };
-
-    function renderSchedule() {
-      const slots = ['morning', 'afternoon', 'evening'];
-      const targets = { morning: 3, afternoon: 2, evening: 3 };
-      let totalDone = 0;
-
-      slots.forEach(slot => {
-        const container = document.getElementById(`tasks-${slot}`);
-        const list = state.tasks.filter(t => t.date === state.selectedDate && t.slot === slot);
-        const doneHrs = list.filter(t => t.completed).reduce((s, t) => s + Number(t.duration || 0), 0);
-        totalDone += doneHrs;
-
-        document.getElementById(`slot-badge-${slot}`).textContent = `${doneHrs.toFixed(1)} / ${targets[slot]}h`;
-
-        if (list.length === 0) {
-          container.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">No tasks planned yet.</p>`;
-          return;
-        }
-
-        container.innerHTML = list.map(t => `
-          <div class="group flex items-start gap-2.5 p-3 rounded-xl border transition ${t.completed ? 'bg-slate-50 dark:bg-slate-800/40 border-slate-200/70 dark:border-slate-800 opacity-75' : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700'}">
-            <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTaskComplete('${t.id}')" class="mt-0.5 w-4 h-4 rounded accent-indigo-600 cursor-pointer shrink-0" />
-            <div class="flex-1 min-w-0">
-              <p class="text-sm font-medium leading-snug ${t.completed ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(t.title)}</p>
-              <div class="mt-1 flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-                <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700/70 font-medium">${escapeHtml(t.subject)}</span>
-                <span>${t.duration}h</span>
-              </div>
-            </div>
-            <button onclick="deleteTask('${t.id}')" class="opacity-60 hover:opacity-100 text-slate-400 hover:text-rose-500 p-1 rounded transition" title="Delete">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-            </button>
-          </div>
-        `).join('');
-      });
-
-      document.getElementById('routine-total-hours').textContent = `${totalDone.toFixed(1)} / 8.0 hrs`;
-    }
-
     // ==================== 8-HOUR TIMETABLE & WEEKLY TRACKER ====================
     function parseLocalDate(ds) {
       const [y, m, d] = (ds || todayStr()).split('-').map(Number);
@@ -1780,6 +1526,7 @@
       state.weeklyChecklist[dateStr] = updatedDay;
       persistCurrentState();
       renderWeeklyTracker();
+      renderDashboard();
 
       if (state.user && db) {
         try {
@@ -2476,7 +2223,6 @@
 
     function renderAll() {
       renderDashboard();
-      renderSchedule();
       renderWeeklyTracker();
       renderResources();
       renderMocks();

@@ -147,6 +147,10 @@
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
         Daily Routine (8h)
       </button>
+      <button onclick="switchTab('timer')" data-tab="timer" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-2 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Practice Timer
+      </button>
       <button onclick="switchTab('resources')" data-tab="resources" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-2 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
         Subjects & Resources
@@ -424,6 +428,196 @@
             <tfoot id="weekly-tracker-tfoot">
               <!-- Populated by JS -->
             </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2B: PRACTICE TIMER & SPEED LOG ==================== -->
+    <section id="tab-timer" class="hidden space-y-6">
+      <!-- Active Routine Link Banner (shown when started from Daily Routine card) -->
+      <div id="timer-routine-banner" class="hidden p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">Linked Daily Routine Block</p>
+          <p id="timer-routine-label" class="text-sm font-bold text-slate-900 dark:text-white truncate">—</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="completeLinkedRoutineBlock()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">✓ Mark Block Done</button>
+          <button type="button" onclick="clearLinkedRoutineBlock()" class="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 transition">Unlink</button>
+        </div>
+      </div>
+
+      <!-- Summary Snapshot Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Today's Timed Practice</p>
+          <p id="prac-stat-today" class="text-2xl font-extrabold text-brand-600 dark:text-brand-400 mt-1">0m</p>
+        </div>
+        <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Avg Puzzle Time</p>
+          <p id="prac-stat-puzzle-avg" class="text-2xl font-extrabold text-violet-600 dark:text-violet-400 mt-1">—</p>
+        </div>
+        <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">On-Target Rate</p>
+          <p id="prac-stat-ontarget" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">—</p>
+        </div>
+        <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Drills Logged</p>
+          <p id="prac-stat-count" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Main Timer + Laps Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Timer Console -->
+        <div class="lg:col-span-2 card bg-slate-950 border border-slate-800 text-white rounded-2xl p-5 sm:p-7 shadow-lg flex flex-col justify-between gap-6">
+          <!-- Mode & Sound Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex p-1 rounded-xl bg-slate-900 border border-slate-800">
+              <button type="button" id="timer-mode-countdown" onclick="setTimerMode('countdown')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 transition">Countdown</button>
+              <button type="button" id="timer-mode-stopwatch" onclick="setTimerMode('stopwatch')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Stopwatch</button>
+            </div>
+            <button type="button" id="timer-sound-btn" onclick="toggleTimerSound()" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+              <span id="timer-sound-icon">🔔</span>
+              <span id="timer-sound-label">Alert On</span>
+            </button>
+          </div>
+
+          <!-- Topic / Label / Target Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Topic</label>
+              <select id="timer-topic" onchange="onTimerTopicChange()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+                <option value="Puzzle / Seating">Puzzle / Seating</option>
+                <option value="DI Set">DI Set</option>
+                <option value="Speed Maths">Speed Maths</option>
+                <option value="Reasoning Misc">Reasoning Misc</option>
+                <option value="RC / English">RC / English</option>
+                <option value="GA & CA">GA & CA</option>
+                <option value="Custom">Custom</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Session Label</label>
+              <input type="text" id="timer-label" placeholder="e.g., Floor Puzzle Set #1" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Target / Set (min)</label>
+              <input type="number" id="timer-target-min" min="0.5" max="120" step="0.5" value="3" oninput="renderTimerLaps()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+          </div>
+
+          <!-- Big Clock Display -->
+          <div class="text-center py-4">
+            <p id="timer-status-text" class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Ready • Countdown</p>
+            <div id="timer-display" class="text-6xl sm:text-7xl font-black tracking-tight tabular-nums text-white select-none">03:00</div>
+            <p id="timer-sub-info" class="text-xs text-slate-400 mt-2">Current Set: <span id="timer-current-lap" class="font-bold text-amber-300 tabular-nums">00:00</span></p>
+            <!-- Countdown Progress Bar -->
+            <div id="timer-progress-wrap" class="mt-5 h-2.5 w-full rounded-full bg-slate-800 overflow-hidden">
+              <div id="timer-progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-200" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <!-- Quick Presets (Banking Exam Standards) -->
+          <div id="timer-presets-wrap" class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="applyTimerPreset(2, 'Speed Maths', 2)" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-amber-300 transition">2m Speed Maths</button>
+              <button type="button" onclick="applyTimerPreset(3, 'Puzzle / Seating', 3)" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-violet-300 transition">3m Pre Puzzle</button>
+              <button type="button" onclick="applyTimerPreset(5, 'DI Set', 5)" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-sky-300 transition">5m Pre DI</button>
+              <button type="button" onclick="applyTimerPreset(10, 'Puzzle / Seating', 10)" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-rose-300 transition">10m Mains</button>
+              <button type="button" onclick="applyTimerPreset(25, 'Reasoning Misc', 2.5)" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-emerald-300 transition">25m Focus</button>
+              <button type="button" onclick="applyTimerPreset(60, 'Puzzle / Seating', 3)" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-indigo-300 transition">60m Block</button>
+              <div class="flex items-center gap-1.5 ml-auto">
+                <input type="number" id="timer-custom-min" min="0.5" max="240" step="0.5" value="15" class="w-16 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white text-center focus:outline-none focus:ring-2 focus:ring-amber-400" />
+                <button type="button" onclick="applyCustomTimerMin()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">Set min</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button type="button" id="timer-start-btn" onclick="toggleTimerStartPause()" class="py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition shadow-sm flex items-center justify-center gap-1.5">
+              <span>▶ Start</span>
+            </button>
+            <button type="button" onclick="recordTimerLap()" class="py-3 px-4 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm transition shadow-sm flex items-center justify-center gap-1.5">
+              <span>+ Next Puzzle</span>
+            </button>
+            <button type="button" onclick="resetTimer()" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition flex items-center justify-center gap-1.5">
+              <span>↺ Reset</span>
+            </button>
+            <button type="button" onclick="savePracticeSession()" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition shadow-sm flex items-center justify-center gap-1.5">
+              <span>✓ Save Log</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Multi-Puzzle Lap Counter Card -->
+        <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-base font-bold">Puzzle / Set Splits</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Tap "+ Next Puzzle" after each set</p>
+            </div>
+            <span id="laps-count-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">0 sets</span>
+          </div>
+
+          <!-- Lap Summary Strip -->
+          <div class="grid grid-cols-3 gap-2 mb-3 text-center">
+            <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+              <p class="text-[10px] font-semibold uppercase text-slate-500">Avg / Set</p>
+              <p id="laps-avg" class="text-xs font-extrabold tabular-nums mt-0.5">—</p>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+              <p class="text-[10px] font-semibold uppercase text-slate-500">Fastest</p>
+              <p id="laps-best" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">—</p>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+              <p class="text-[10px] font-semibold uppercase text-slate-500">On Target</p>
+              <p id="laps-ontarget" class="text-xs font-extrabold text-brand-600 dark:text-brand-400 tabular-nums mt-0.5">—</p>
+            </div>
+          </div>
+
+          <div id="timer-laps-list" class="flex-1 space-y-2 overflow-y-auto max-h-[290px] pr-1">
+            <p class="text-xs text-slate-400 text-center py-10">Start the timer and click <b>+ Next Puzzle</b> to log each split time.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Practice Speed History Table -->
+      <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold">Speed Progress History</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Synced to Cloud Firestore in real time</p>
+          </div>
+          <select id="prac-filter-topic" onchange="renderPracticeLogs()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold focus:outline-none">
+            <option value="All">All Topics</option>
+            <option value="Puzzle / Seating">Puzzle / Seating</option>
+            <option value="DI Set">DI Set</option>
+            <option value="Speed Maths">Speed Maths</option>
+            <option value="Reasoning Misc">Reasoning Misc</option>
+            <option value="RC / English">RC / English</option>
+            <option value="GA & CA">GA & CA</option>
+            <option value="Custom">Custom</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs uppercase font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+              <tr>
+                <th class="px-4 py-3">Date</th>
+                <th class="px-4 py-3">Topic / Session</th>
+                <th class="px-4 py-3 text-right">Sets</th>
+                <th class="px-4 py-3 text-right">Total Time</th>
+                <th class="px-4 py-3 text-right">Avg / Set</th>
+                <th class="px-4 py-3 text-right">Target</th>
+                <th class="px-4 py-3 text-center">Status</th>
+                <th class="px-4 py-3 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="practice-logs-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <!-- Populated by JS -->
+            </tbody>
           </table>
         </div>
       </div>
@@ -720,7 +914,8 @@
         attendance: state.attendance,
         resources: state.resources,
         mocks: state.mocks,
-        weeklyChecklist: state.weeklyChecklist
+        weeklyChecklist: state.weeklyChecklist,
+        practiceLogs: state.practiceLogs
       };
       if (state.user && state.userId) {
         writeLocalData(userCacheKey(state.userId), payload);
@@ -735,7 +930,8 @@
       return (d.tasks && d.tasks.length > 0)
         || (d.mocks && d.mocks.length > 0)
         || (d.attendance && Object.keys(d.attendance).length > 0)
-        || (d.weeklyChecklist && Object.keys(d.weeklyChecklist).length > 0);
+        || (d.weeklyChecklist && Object.keys(d.weeklyChecklist).length > 0)
+        || (d.practiceLogs && d.practiceLogs.length > 0);
     }
 
     const TIMETABLE_8H = [
@@ -854,6 +1050,7 @@
       attendance: {},   // { 'YYYY-MM-DD': true }
       resources: [],    // { id, subject, teacher, title, url, status, notes }
       mocks: [],        // { id, name, date, type, subject, platform, score, maxScore, percentile, accuracy, timeTaken }
+      practiceLogs: [], // { id, date, topic, label, mode, sets, totalSec, avgSec, targetMin, onTarget, laps, createdAt }
       resFilter: 'All',
       resSearch: '',
       theme: localStorage.getItem('bp27_theme') || 'light',
@@ -1014,12 +1211,14 @@
         state.resources = Array.isArray(local.resources) && local.resources.length ? local.resources : [...DEFAULT_RESOURCES];
         state.mocks = Array.isArray(local.mocks) ? local.mocks : [];
         state.weeklyChecklist = local.weeklyChecklist || {};
+        state.practiceLogs = Array.isArray(local.practiceLogs) ? local.practiceLogs : [];
       } else {
         state.tasks = [];
         state.attendance = {};
         state.resources = [...DEFAULT_RESOURCES];
         state.mocks = [];
         state.weeklyChecklist = {};
+        state.practiceLogs = [];
       }
       renderAll();
     }
@@ -1131,6 +1330,7 @@
               state.resources = Array.isArray(cached.resources) && cached.resources.length ? cached.resources : [];
               state.mocks = Array.isArray(cached.mocks) ? cached.mocks : [];
               state.weeklyChecklist = cached.weeklyChecklist || {};
+              state.practiceLogs = Array.isArray(cached.practiceLogs) ? cached.practiceLogs : [];
               renderAll();
             }
             setSyncStatus('syncing', 'Syncing...');
@@ -1236,12 +1436,20 @@
         renderWeeklyTracker();
         renderDashboard();
       }, (err) => onSyncError('Weekly Checklist', err)));
+
+      // 7. Practice Logs listener (timed drills & puzzle splits)
+      activeUnsubs.push(onSnapshot(collection(db, ...base, 'practiceLogs'), (snap) => {
+        state.practiceLogs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        persistCurrentState();
+        onSyncOk();
+        renderPracticeLogs();
+      }, (err) => onSyncError('Practice Logs', err)));
     }
 
     // ==================== NAVIGATION ====================
     window.switchTab = (tabName) => {
       if (tabName === 'weekly') tabName = 'schedule';
-      ['dashboard', 'schedule', 'resources', 'mocks'].forEach(t => {
+      ['dashboard', 'schedule', 'timer', 'resources', 'mocks'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
         const btn = document.querySelector(`[data-tab="${t}"]`);
         if (!sec || !btn) return;
@@ -1257,6 +1465,7 @@
       });
       if (tabName === 'dashboard') renderWeeklyChart();
       if (tabName === 'schedule') renderWeeklyTracker();
+      if (tabName === 'timer') { updateTimerDisplay(); renderTimerLaps(); renderPracticeLogs(); }
       if (tabName === 'mocks') renderMockChart();
     };
 
@@ -1596,8 +1805,8 @@
 
         const checked = !!selDayMap[item.id];
         return `
-          <button type="button" onclick="toggleWeeklyCheck('${selDate}', '${item.id}')" class="w-full text-left flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl bg-slate-900 hover:bg-slate-800/90 border border-slate-800 border-l-[6px] transition group cursor-pointer ${checked ? 'opacity-70' : ''}" style="border-left-color: ${item.accent};">
-            <div class="flex items-center gap-3.5 min-w-0">
+          <div class="flex items-center justify-between gap-2.5 sm:gap-3 p-3.5 sm:p-4 rounded-xl bg-slate-900 hover:bg-slate-800/90 border border-slate-800 border-l-[6px] transition ${checked ? 'opacity-75' : ''}" style="border-left-color: ${item.accent};">
+            <button type="button" onclick="toggleWeeklyCheck('${selDate}', '${item.id}')" class="flex-1 min-w-0 text-left flex items-center gap-3.5 cursor-pointer">
               <span class="w-6 h-6 rounded-md border-2 flex items-center justify-center shrink-0 transition" style="${checked ? `background-color: ${item.accent}; border-color: ${item.accent}; color: ${item.badgeText};` : 'border-color: #cbd5e1; background-color: transparent;'}">
                 ${checked ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
               </span>
@@ -1607,9 +1816,14 @@
                   <span class="font-semibold text-slate-300">${escapeHtml(item.time)}</span> • ${escapeHtml(item.subtitle)}
                 </p>
               </div>
+            </button>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="startTimerForRoutine('${selDate}', '${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 hover:text-amber-200 text-xs font-bold transition flex items-center gap-1 cursor-pointer" title="Start ${item.durationLabel} timer for ${escapeHtml(item.title)}">
+                <span>▶</span><span class="hidden sm:inline">Timer</span>
+              </button>
+              <span class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-black whitespace-nowrap shadow-sm" style="background-color: ${item.accent}; color: ${item.badgeText};">${escapeHtml(item.durationLabel)}</span>
             </div>
-            <span class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-black whitespace-nowrap shrink-0 shadow-sm" style="background-color: ${item.accent}; color: ${item.badgeText};">${escapeHtml(item.durationLabel)}</span>
-          </button>
+          </div>
         `;
       }).join('');
 
@@ -1708,6 +1922,557 @@
         </tr>
       `;
     }
+
+    // ==================== PRACTICE TIMER & SPEED LOG ====================
+    const DEFAULT_PAGE_TITLE = 'Banking Prep 2027 Tracker — SBI PO';
+    const TOPIC_DEFAULT_TARGET = {
+      'Puzzle / Seating': 3,
+      'DI Set': 5,
+      'Speed Maths': 2,
+      'Reasoning Misc': 2.5,
+      'RC / English': 5,
+      'GA & CA': 15,
+      'Custom': 5
+    };
+    const ROUTINE_TOPIC_MAP = {
+      'tt-quant-class': 'Speed Maths',
+      'tt-ga-ba': 'GA & CA',
+      'tt-eng-class': 'RC / English',
+      'tt-reas-class': 'Reasoning Misc',
+      'tt-quant-prac': 'DI Set',
+      'tt-reas-prac': 'Puzzle / Seating',
+      'tt-eng-prac': 'RC / English'
+    };
+
+    const timerState = {
+      mode: 'countdown',       // 'countdown' | 'stopwatch'
+      durationSec: 180,        // default 3 min for countdown
+      running: false,
+      completed: false,
+      soundOn: true,
+      startedAt: null,         // Date.now() when current run started
+      accumulatedMs: 0,        // total elapsed ms before current run
+      lapElapsedBaseMs: 0,     // elapsed ms at start of current lap
+      laps: [],                // [{ num, sec, targetSec, onTarget }]
+      intervalId: null,
+      routineItemId: null,
+      routineDate: null,
+      routineTitle: null
+    };
+
+    function formatClock(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec));
+      const hrs = Math.floor(s / 3600);
+      const mins = Math.floor((s % 3600) / 60);
+      const secs = s % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      return hrs > 0 ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+    }
+
+    function formatDurationShort(totalSec) {
+      const s = Math.max(0, Math.round(totalSec));
+      if (s < 60) return `${s}s`;
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      if (m >= 60) {
+        const h = Math.floor(m / 60);
+        const rm = m % 60;
+        return rm > 0 ? `${h}h ${rm}m` : `${h}h`;
+      }
+      return rem > 0 ? `${m}m ${rem}s` : `${m}m`;
+    }
+
+    function getTimerElapsedMs() {
+      if (timerState.running && timerState.startedAt) {
+        return timerState.accumulatedMs + (Date.now() - timerState.startedAt);
+      }
+      return timerState.accumulatedMs;
+    }
+
+    function playTimerChime() {
+      if (!timerState.soundOn) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        [0, 0.28, 0.56].forEach((offset, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = i === 2 ? 880 : 660;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + offset);
+          gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + offset);
+          osc.stop(ctx.currentTime + offset + 0.24);
+        });
+      } catch (e) {
+        console.warn('Timer audio skipped:', e);
+      }
+    }
+
+    function stopTimerInterval() {
+      if (timerState.intervalId) {
+        clearInterval(timerState.intervalId);
+        timerState.intervalId = null;
+      }
+    }
+
+    function updateTimerDisplay() {
+      const displayEl = document.getElementById('timer-display');
+      const statusEl = document.getElementById('timer-status-text');
+      const startBtn = document.getElementById('timer-start-btn');
+      const curLapEl = document.getElementById('timer-current-lap');
+      const progWrap = document.getElementById('timer-progress-wrap');
+      const progBar = document.getElementById('timer-progress-bar');
+      const presetsWrap = document.getElementById('timer-presets-wrap');
+      if (!displayEl) return;
+
+      const elapsedMs = getTimerElapsedMs();
+      const elapsedSec = elapsedMs / 1000;
+      let shownSec = elapsedSec;
+
+      if (timerState.mode === 'countdown') {
+        const remSec = Math.max(0, timerState.durationSec - elapsedSec);
+        shownSec = remSec;
+        if (progWrap) progWrap.classList.remove('hidden');
+        if (presetsWrap) presetsWrap.classList.remove('hidden');
+        if (progBar) {
+          const pct = timerState.durationSec > 0
+            ? Math.max(0, Math.min(100, (remSec / timerState.durationSec) * 100))
+            : 0;
+          progBar.style.width = `${pct}%`;
+          progBar.className = remSec <= 30 && elapsedSec > 0
+            ? 'h-full rounded-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-200'
+            : 'h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-200';
+        }
+      } else {
+        if (progWrap) progWrap.classList.add('hidden');
+        if (presetsWrap) presetsWrap.classList.add('hidden');
+      }
+
+      const formatted = formatClock(shownSec);
+      displayEl.textContent = formatted;
+
+      const curLapSec = Math.max(0, (elapsedMs - timerState.lapElapsedBaseMs) / 1000);
+      if (curLapEl) curLapEl.textContent = formatClock(curLapSec);
+
+      if (statusEl) {
+        const modeLabel = timerState.mode === 'countdown' ? 'Countdown' : 'Stopwatch';
+        if (timerState.completed) {
+          statusEl.textContent = `Time's Up! • ${modeLabel}`;
+          statusEl.className = 'text-xs font-bold uppercase tracking-widest text-emerald-400 mb-2';
+        } else if (timerState.running) {
+          statusEl.textContent = `Running • ${modeLabel}`;
+          statusEl.className = 'text-xs font-bold uppercase tracking-widest text-amber-400 mb-2';
+        } else if (elapsedSec > 0) {
+          statusEl.textContent = `Paused • ${modeLabel}`;
+          statusEl.className = 'text-xs font-bold uppercase tracking-widest text-sky-400 mb-2';
+        } else {
+          statusEl.textContent = `Ready • ${modeLabel}`;
+          statusEl.className = 'text-xs font-bold uppercase tracking-widest text-slate-400 mb-2';
+        }
+      }
+
+      if (startBtn) {
+        if (timerState.running) {
+          startBtn.innerHTML = '<span>⏸ Pause</span>';
+          startBtn.className = 'py-3 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm transition shadow-sm flex items-center justify-center gap-1.5';
+        } else {
+          startBtn.innerHTML = elapsedSec > 0 && !timerState.completed ? '<span>▶ Resume</span>' : '<span>▶ Start</span>';
+          startBtn.className = 'py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition shadow-sm flex items-center justify-center gap-1.5';
+        }
+      }
+
+      if (timerState.running) {
+        document.title = `${formatted} • Practice Timer`;
+      } else if (document.title !== DEFAULT_PAGE_TITLE) {
+        document.title = DEFAULT_PAGE_TITLE;
+      }
+    }
+
+    function tickTimer() {
+      if (!timerState.running) return;
+      if (timerState.mode === 'countdown') {
+        const elapsedSec = getTimerElapsedMs() / 1000;
+        if (elapsedSec >= timerState.durationSec) {
+          timerState.accumulatedMs = timerState.durationSec * 1000;
+          timerState.startedAt = null;
+          timerState.running = false;
+          timerState.completed = true;
+          stopTimerInterval();
+          playTimerChime();
+          showToast("Time's up! Save your log or mark the block done 🎉", 'success');
+        }
+      }
+      updateTimerDisplay();
+    }
+
+    window.setTimerMode = (mode) => {
+      if (timerState.mode === mode) return;
+      resetTimer();
+      timerState.mode = mode;
+      const cdBtn = document.getElementById('timer-mode-countdown');
+      const swBtn = document.getElementById('timer-mode-stopwatch');
+      if (cdBtn && swBtn) {
+        cdBtn.className = mode === 'countdown'
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 transition'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+        swBtn.className = mode === 'stopwatch'
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 transition'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      }
+      updateTimerDisplay();
+    };
+
+    window.toggleTimerSound = () => {
+      timerState.soundOn = !timerState.soundOn;
+      document.getElementById('timer-sound-icon').textContent = timerState.soundOn ? '🔔' : '🔕';
+      document.getElementById('timer-sound-label').textContent = timerState.soundOn ? 'Alert On' : 'Muted';
+    };
+
+    window.onTimerTopicChange = () => {
+      const topic = document.getElementById('timer-topic').value;
+      const targetInput = document.getElementById('timer-target-min');
+      if (targetInput && TOPIC_DEFAULT_TARGET[topic]) {
+        targetInput.value = TOPIC_DEFAULT_TARGET[topic];
+      }
+      renderTimerLaps();
+    };
+
+    window.applyTimerPreset = (minutes, topic, targetMin) => {
+      resetTimer();
+      timerState.mode = 'countdown';
+      timerState.durationSec = Math.max(30, Math.round(minutes * 60));
+      const cdBtn = document.getElementById('timer-mode-countdown');
+      const swBtn = document.getElementById('timer-mode-stopwatch');
+      if (cdBtn && swBtn) {
+        cdBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 transition';
+        swBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      }
+      if (topic) document.getElementById('timer-topic').value = topic;
+      if (targetMin) document.getElementById('timer-target-min').value = targetMin;
+      updateTimerDisplay();
+      renderTimerLaps();
+    };
+
+    window.applyCustomTimerMin = () => {
+      const val = parseFloat(document.getElementById('timer-custom-min').value);
+      if (!val || val <= 0) {
+        showToast('Enter valid minutes', 'error');
+        return;
+      }
+      resetTimer();
+      timerState.mode = 'countdown';
+      timerState.durationSec = Math.max(30, Math.round(val * 60));
+      updateTimerDisplay();
+      showToast(`Countdown set to ${val} min`, 'info');
+    };
+
+    window.toggleTimerStartPause = () => {
+      if (timerState.running) {
+        timerState.accumulatedMs = getTimerElapsedMs();
+        timerState.startedAt = null;
+        timerState.running = false;
+        stopTimerInterval();
+      } else {
+        if (timerState.completed) {
+          timerState.accumulatedMs = 0;
+          timerState.lapElapsedBaseMs = 0;
+          timerState.laps = [];
+          timerState.completed = false;
+          renderTimerLaps();
+        }
+        timerState.startedAt = Date.now();
+        timerState.running = true;
+        stopTimerInterval();
+        timerState.intervalId = setInterval(tickTimer, 200);
+      }
+      updateTimerDisplay();
+    };
+
+    window.resetTimer = () => {
+      stopTimerInterval();
+      timerState.running = false;
+      timerState.completed = false;
+      timerState.startedAt = null;
+      timerState.accumulatedMs = 0;
+      timerState.lapElapsedBaseMs = 0;
+      timerState.laps = [];
+      updateTimerDisplay();
+      renderTimerLaps();
+    };
+
+    window.recordTimerLap = () => {
+      const elapsedMs = getTimerElapsedMs();
+      const lapSec = (elapsedMs - timerState.lapElapsedBaseMs) / 1000;
+      if (lapSec < 1) {
+        showToast('Start timer and solve at least 1s before recording a split', 'info');
+        return;
+      }
+      const targetMin = parseFloat(document.getElementById('timer-target-min').value) || 3;
+      const targetSec = targetMin * 60;
+      timerState.laps.push({
+        num: timerState.laps.length + 1,
+        sec: Math.round(lapSec),
+        targetSec: Math.round(targetSec),
+        onTarget: lapSec <= targetSec
+      });
+      timerState.lapElapsedBaseMs = elapsedMs;
+      renderTimerLaps();
+      updateTimerDisplay();
+    };
+
+    function renderTimerLaps() {
+      const listEl = document.getElementById('timer-laps-list');
+      const badge = document.getElementById('laps-count-badge');
+      const avgEl = document.getElementById('laps-avg');
+      const bestEl = document.getElementById('laps-best');
+      const onTargetEl = document.getElementById('laps-ontarget');
+      if (!listEl) return;
+
+      const targetMin = parseFloat(document.getElementById('timer-target-min')?.value) || 3;
+      const targetSec = targetMin * 60;
+      const laps = timerState.laps;
+
+      if (badge) badge.textContent = `${laps.length} ${laps.length === 1 ? 'set' : 'sets'}`;
+      if (laps.length === 0) {
+        if (avgEl) avgEl.textContent = '—';
+        if (bestEl) bestEl.textContent = '—';
+        if (onTargetEl) onTargetEl.textContent = '—';
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-10">Start the timer and click <b>+ Next Puzzle</b> to log each split time.</p>`;
+        return;
+      }
+
+      const avg = laps.reduce((s, l) => s + l.sec, 0) / laps.length;
+      const best = Math.min(...laps.map(l => l.sec));
+      const under = laps.filter(l => l.sec <= targetSec).length;
+
+      if (avgEl) avgEl.textContent = formatDurationShort(avg);
+      if (bestEl) bestEl.textContent = formatDurationShort(best);
+      if (onTargetEl) onTargetEl.textContent = `${under}/${laps.length}`;
+
+      listEl.innerHTML = [...laps].reverse().map(l => {
+        const ok = l.sec <= targetSec;
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border ${ok ? 'bg-emerald-50/70 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30' : 'bg-rose-50/70 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30'}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs font-black px-2 py-0.5 rounded-md ${ok ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'}">#${l.num}</span>
+              <span class="text-xs font-semibold ${ok ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200'}">${ok ? 'On target' : 'Over target'}</span>
+            </div>
+            <span class="text-sm font-black tabular-nums ${ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">${formatClock(l.sec)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateRoutineBanner() {
+      const banner = document.getElementById('timer-routine-banner');
+      const label = document.getElementById('timer-routine-label');
+      if (!banner || !label) return;
+      if (timerState.routineItemId && timerState.routineTitle) {
+        label.textContent = `${timerState.routineTitle} (${timerState.routineDate})`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    window.startTimerForRoutine = (dateStr, itemId) => {
+      const item = TIMETABLE_8H.find(x => x.id === itemId);
+      if (!item) return;
+      resetTimer();
+      const topic = ROUTINE_TOPIC_MAP[itemId] || 'Custom';
+      timerState.mode = 'countdown';
+      timerState.durationSec = Math.round(item.hours * 3600);
+      timerState.routineItemId = itemId;
+      timerState.routineDate = dateStr;
+      timerState.routineTitle = item.title;
+
+      document.getElementById('timer-topic').value = topic;
+      document.getElementById('timer-label').value = item.title;
+      document.getElementById('timer-target-min').value = TOPIC_DEFAULT_TARGET[topic] || 5;
+
+      const cdBtn = document.getElementById('timer-mode-countdown');
+      const swBtn = document.getElementById('timer-mode-stopwatch');
+      if (cdBtn && swBtn) {
+        cdBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 transition';
+        swBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      }
+
+      updateRoutineBanner();
+      switchTab('timer');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      timerState.startedAt = Date.now();
+      timerState.running = true;
+      stopTimerInterval();
+      timerState.intervalId = setInterval(tickTimer, 200);
+      updateTimerDisplay();
+      showToast(`Started ${item.durationLabel} timer for ${item.title}`, 'info');
+    };
+
+    window.clearLinkedRoutineBlock = () => {
+      timerState.routineItemId = null;
+      timerState.routineDate = null;
+      timerState.routineTitle = null;
+      updateRoutineBanner();
+    };
+
+    window.completeLinkedRoutineBlock = async () => {
+      if (!timerState.routineItemId || !timerState.routineDate) return;
+      const dateStr = timerState.routineDate;
+      const itemId = timerState.routineItemId;
+      if (!((state.weeklyChecklist[dateStr] || {})[itemId])) {
+        await window.toggleWeeklyCheck(dateStr, itemId);
+      }
+      showToast(`Marked "${timerState.routineTitle}" complete!`, 'success');
+      window.clearLinkedRoutineBlock();
+    };
+
+    window.savePracticeSession = async () => {
+      const elapsedSec = Math.round(getTimerElapsedMs() / 1000);
+      if (elapsedSec < 5) {
+        showToast('Practice for at least 5 seconds before saving', 'info');
+        return;
+      }
+      // Pause while saving
+      if (timerState.running) {
+        timerState.accumulatedMs = getTimerElapsedMs();
+        timerState.startedAt = null;
+        timerState.running = false;
+        stopTimerInterval();
+        updateTimerDisplay();
+      }
+
+      const topic = document.getElementById('timer-topic').value || 'Puzzle / Seating';
+      const label = (document.getElementById('timer-label').value || '').trim() || `${topic} Drill`;
+      const targetMin = parseFloat(document.getElementById('timer-target-min').value) || 3;
+      const targetSec = targetMin * 60;
+
+      const sets = timerState.laps.length > 0 ? timerState.laps.length : 1;
+      const avgSec = timerState.laps.length > 0
+        ? Math.round(timerState.laps.reduce((s, l) => s + l.sec, 0) / timerState.laps.length)
+        : elapsedSec;
+      const onTarget = avgSec <= targetSec;
+
+      const id = 'prac_' + Date.now();
+      const log = {
+        id,
+        date: todayStr(),
+        topic,
+        label,
+        mode: timerState.mode,
+        sets,
+        totalSec: elapsedSec,
+        avgSec,
+        targetMin,
+        onTarget,
+        laps: timerState.laps.map(l => l.sec),
+        createdAt: new Date().toISOString()
+      };
+
+      if (state.user && db) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'users', state.userId, 'practiceLogs', id), log);
+          showToast('Practice session saved to cloud! 🔥', 'success');
+        } catch (err) {
+          setAuthError(explainFirebaseError(err));
+          setSyncStatus('err', 'Sync Error');
+          showToast('Error saving practice log', 'error');
+          return;
+        }
+      } else {
+        state.practiceLogs.push(log);
+        persistCurrentState();
+        renderPracticeLogs();
+        showToast('Practice session saved locally! Sign in to sync.', 'info');
+      }
+
+      document.getElementById('timer-label').value = '';
+      resetTimer();
+    };
+
+    window.deletePracticeLog = (id) => {
+      askConfirm('Delete Practice Log', 'Remove this timed practice record permanently?', async () => {
+        if (state.user && db) {
+          try {
+            await deleteDoc(doc(db, 'artifacts', appId, 'users', state.userId, 'practiceLogs', id));
+            showToast('Practice log deleted', 'info');
+          } catch (err) {
+            setAuthError(explainFirebaseError(err));
+            setSyncStatus('err', 'Sync Error');
+            showToast('Error deleting log', 'error');
+          }
+        } else {
+          state.practiceLogs = state.practiceLogs.filter(x => x.id !== id);
+          persistCurrentState();
+          renderPracticeLogs();
+        }
+      });
+    };
+
+    window.renderPracticeLogs = () => {
+      const tbody = document.getElementById('practice-logs-tbody');
+      if (!tbody) return;
+
+      const today = todayStr();
+      const todaySec = state.practiceLogs
+        .filter(l => l.date === today)
+        .reduce((s, l) => s + Number(l.totalSec || 0), 0);
+
+      const puzzleLogs = state.practiceLogs.filter(l => l.topic === 'Puzzle / Seating');
+      const puzzleAvg = puzzleLogs.length > 0
+        ? puzzleLogs.reduce((s, l) => s + Number(l.avgSec || 0), 0) / puzzleLogs.length
+        : null;
+
+      const onTargetPct = state.practiceLogs.length > 0
+        ? Math.round((state.practiceLogs.filter(l => l.onTarget).length / state.practiceLogs.length) * 100)
+        : null;
+
+      const statToday = document.getElementById('prac-stat-today');
+      const statPuzzle = document.getElementById('prac-stat-puzzle-avg');
+      const statRate = document.getElementById('prac-stat-ontarget');
+      const statCount = document.getElementById('prac-stat-count');
+      if (statToday) statToday.textContent = formatDurationShort(todaySec);
+      if (statPuzzle) statPuzzle.textContent = puzzleAvg !== null ? formatDurationShort(puzzleAvg) : '—';
+      if (statRate) statRate.textContent = onTargetPct !== null ? `${onTargetPct}%` : '—';
+      if (statCount) statCount.textContent = String(state.practiceLogs.length);
+
+      const filterTopic = document.getElementById('prac-filter-topic')?.value || 'All';
+      const list = [...state.practiceLogs]
+        .filter(l => filterTopic === 'All' || l.topic === filterTopic)
+        .sort((a, b) => (b.createdAt || b.date || '').localeCompare(a.createdAt || a.date || ''));
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-10 text-center text-slate-400 text-sm">No timed drills logged yet. Start the timer above and hit <b>✓ Save Log</b>!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(l => `
+        <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+          <td class="px-4 py-3 text-slate-500 dark:text-slate-400 whitespace-nowrap">${escapeHtml(l.date)}</td>
+          <td class="px-4 py-3">
+            <p class="font-semibold text-slate-900 dark:text-slate-100 leading-tight">${escapeHtml(l.label || l.topic)}</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(l.topic)}</p>
+          </td>
+          <td class="px-4 py-3 text-right font-semibold tabular-nums">${l.sets || 1}</td>
+          <td class="px-4 py-3 text-right font-semibold tabular-nums">${formatDurationShort(l.totalSec || 0)}</td>
+          <td class="px-4 py-3 text-right font-extrabold tabular-nums text-brand-600 dark:text-brand-400">${formatDurationShort(l.avgSec || l.totalSec || 0)}</td>
+          <td class="px-4 py-3 text-right text-slate-500 dark:text-slate-400 tabular-nums">${l.targetMin || 0}m</td>
+          <td class="px-4 py-3 text-center">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${l.onTarget ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'}">${l.onTarget ? 'On Target' : 'Over Target'}</span>
+          </td>
+          <td class="px-4 py-3 text-center">
+            <button onclick="deletePracticeLog('${l.id}')" class="text-slate-400 hover:text-rose-500 transition p-1" title="Delete">
+              <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    };
 
     // ==================== RESOURCES ====================
     window.filterResources = (sub) => {
@@ -2077,7 +2842,8 @@
           attendance: state.attendance,
           resources: state.resources,
           mocks: state.mocks,
-          weeklyChecklist: state.weeklyChecklist
+          weeklyChecklist: state.weeklyChecklist,
+          practiceLogs: state.practiceLogs
         }, null, 2)], { type: 'application/json' });
         downloadBlob(blob, `banking-prep-2027-backup-${todayStr()}.json`);
         showToast('JSON Backup downloaded!', 'success');
@@ -2176,6 +2942,9 @@
             await setDoc(doc(db, ...base, 'weeklyChecklist', date), dayObj);
           }
         }
+        for (const p of (guest.practiceLogs || [])) {
+          await setDoc(doc(db, ...base, 'practiceLogs', p.id), p);
+        }
         localStorage.removeItem(GUEST_STORAGE_KEY);
         document.getElementById('migrate-local-box').classList.add('hidden');
         setSyncStatus('ok', 'Cloud Synced');
@@ -2224,6 +2993,7 @@
     function renderAll() {
       renderDashboard();
       renderWeeklyTracker();
+      renderPracticeLogs();
       renderResources();
       renderMocks();
     }

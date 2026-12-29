@@ -671,6 +671,27 @@
         </div>
       </div>
 
+      <!-- Active Practice Set Content Panel (Passage / Questions viewer) -->
+      <div id="timer-content-panel" class="hidden card bg-white dark:bg-slate-900 border-2 border-amber-400/70 dark:border-amber-500/50 rounded-2xl p-5 sm:p-6 shadow-md space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Active Practice Content</p>
+            <h3 id="timer-content-title" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug mt-0.5">—</h3>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="adjustPracticeFont(-1)" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Smaller text">A-</button>
+            <button type="button" onclick="adjustPracticeFont(1)" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Larger text">A+</button>
+            <button type="button" id="timer-content-done-btn" onclick="markActiveRevisionSetDone()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">✓ Mark Set Done</button>
+            <button type="button" onclick="closePracticeContentPanel()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold transition">Close</button>
+          </div>
+        </div>
+        <div id="timer-content-body" class="text-base leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-line bg-amber-50/40 dark:bg-slate-800/50 border border-amber-100 dark:border-slate-700 rounded-xl p-4 sm:p-5 select-text"></div>
+        <div class="space-y-1.5">
+          <label for="timer-content-notes" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Quick Rough Notes / Answers Scratchpad</label>
+          <textarea id="timer-content-notes" rows="3" placeholder="Write your answers, PoS tags, doubts, or tricky words here while solving..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+        </div>
+      </div>
+
       <!-- Practice Speed History Table -->
       <div class="card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -3119,11 +3140,15 @@
       const setsRaw = document.getElementById('rev-sets').value;
       const parsedSets = parseSetsText(setsRaw, subject);
 
-      // Preserve completion status for unchanged set names when editing
+      // Preserve completion status & content for unchanged set names when editing
       if (existing && Array.isArray(existing.sets)) {
         parsedSets.forEach(ps => {
           const prev = existing.sets.find(os => os.name === ps.name);
-          if (prev) { ps.id = prev.id; ps.done = !!prev.done; }
+          if (prev) {
+            ps.id = prev.id;
+            ps.done = !!prev.done;
+            if (prev.content) ps.content = prev.content;
+          }
         });
       }
 
@@ -3199,6 +3224,59 @@
       }
     };
 
+    let activeRevSetRef = null; // { noteId, setIdx }
+    let practiceFontSizePx = 16;
+
+    function showPracticeContentPanel(title, content, noteId = null, setIdx = null) {
+      const panel = document.getElementById('timer-content-panel');
+      const titleEl = document.getElementById('timer-content-title');
+      const bodyEl = document.getElementById('timer-content-body');
+      const doneBtn = document.getElementById('timer-content-done-btn');
+      const notesEl = document.getElementById('timer-content-notes');
+      if (!panel || !bodyEl) return;
+
+      activeRevSetRef = (noteId !== null && setIdx !== null) ? { noteId, setIdx } : null;
+      if (titleEl) titleEl.textContent = title || 'Practice Content';
+      bodyEl.textContent = content || '';
+      bodyEl.style.fontSize = `${practiceFontSizePx}px`;
+      if (notesEl) notesEl.value = '';
+      if (doneBtn) {
+        doneBtn.classList.toggle('hidden', !activeRevSetRef);
+      }
+      panel.classList.remove('hidden');
+    }
+
+    window.closePracticeContentPanel = () => {
+      const panel = document.getElementById('timer-content-panel');
+      if (panel) panel.classList.add('hidden');
+      activeRevSetRef = null;
+    };
+
+    window.adjustPracticeFont = (delta) => {
+      practiceFontSizePx = Math.max(13, Math.min(24, practiceFontSizePx + delta * 2));
+      const bodyEl = document.getElementById('timer-content-body');
+      if (bodyEl) bodyEl.style.fontSize = `${practiceFontSizePx}px`;
+    };
+
+    window.markActiveRevisionSetDone = async () => {
+      if (!activeRevSetRef) return;
+      const { noteId, setIdx } = activeRevSetRef;
+      const note = state.revisionNotes.find(x => x.id === noteId);
+      if (note && note.sets && note.sets[setIdx] && !note.sets[setIdx].done) {
+        await window.toggleRevisionSetDone(noteId, setIdx);
+      }
+      showToast('Practice set marked complete! ✅', 'success');
+    };
+
+    window.previewRevisionSet = (noteId, setIdx) => {
+      const note = state.revisionNotes.find(x => x.id === noteId);
+      if (!note || !Array.isArray(note.sets) || !note.sets[setIdx]) return;
+      const s = note.sets[setIdx];
+      showPracticeContentPanel(`${note.title} — ${s.name}`, s.content || 'No passage text attached to this set yet.', noteId, setIdx);
+      switchTab('timer');
+      document.getElementById('timer-content-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
     window.startTimerForRevisionSet = (noteId, setIdx) => {
       const note = state.revisionNotes.find(x => x.id === noteId);
       if (!note || !Array.isArray(note.sets) || !note.sets[setIdx]) return;
@@ -3209,6 +3287,19 @@
       window.clearLinkedRoutineBlock();
       window.applyTimerPreset(minutes, topic, minutes);
       document.getElementById('timer-label').value = `${note.title} — ${s.name}`;
+
+      if (s.content) {
+        showPracticeContentPanel(`${note.title} — ${s.name}`, s.content, noteId, setIdx);
+      } else {
+        activeRevSetRef = { noteId, setIdx };
+        showPracticeContentPanel(
+          `${note.title} — ${s.name}`,
+          `No passage/question text saved inside this set yet.\nSolve from your PDF or re-import the pack with "content" attached.`,
+          noteId,
+          setIdx
+        );
+      }
+
       switchTab('timer');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       window.toggleTimerStartPause();
@@ -3266,6 +3357,7 @@
           name: String(s.name || `Set ${si + 1}`),
           targetMin: parseFloat(s.targetMin) || 10,
           topic: s.topic || SUBJECT_TO_TIMER_TOPIC[it.subject] || 'Custom',
+          content: s.content ? String(s.content).trim() : '',
           done: !!s.done
         })) : [],
         mistakes: Array.isArray(it.mistakes) ? it.mistakes.join('\n') : String(it.mistakes || '').trim(),
@@ -3376,9 +3468,12 @@
                         <input type="checkbox" ${s.done ? 'checked' : ''} class="w-4 h-4 rounded accent-indigo-600 pointer-events-none shrink-0" />
                         <span class="text-xs font-semibold truncate ${s.done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(s.name)}</span>
                       </button>
-                      <button type="button" onclick="startTimerForRevisionSet('${n.id}', ${si})" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 dark:bg-amber-500/20 dark:hover:bg-amber-500/30 text-amber-800 dark:text-amber-300 text-[11px] font-bold whitespace-nowrap transition cursor-pointer shrink-0">
-                        ▶ ${s.targetMin || 10}m
-                      </button>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        ${s.content ? `<button type="button" onclick="previewRevisionSet('${n.id}', ${si})" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-[11px] font-semibold transition cursor-pointer" title="View content">View</button>` : ''}
+                        <button type="button" onclick="startTimerForRevisionSet('${n.id}', ${si})" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 dark:bg-amber-500/20 dark:hover:bg-amber-500/30 text-amber-800 dark:text-amber-300 text-[11px] font-bold whitespace-nowrap transition cursor-pointer">
+                          ▶ ${s.targetMin || 10}m
+                        </button>
+                      </div>
                     </div>
                   `).join('')}
                 </div>

@@ -678,11 +678,13 @@
             <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Active Practice Content</p>
             <h3 id="timer-content-title" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug mt-0.5">—</h3>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <span id="timer-content-live-clock" class="px-3 py-1.5 rounded-lg bg-slate-950 text-amber-300 font-black text-xs sm:text-sm tabular-nums tracking-wide">00:00</span>
+            <button type="button" id="timer-content-toggle-btn" onclick="toggleTimerStartPause()" class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition cursor-pointer">▶ Start</button>
             <button type="button" onclick="adjustPracticeFont(-1)" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Smaller text">A-</button>
             <button type="button" onclick="adjustPracticeFont(1)" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Larger text">A+</button>
-            <button type="button" id="timer-content-done-btn" onclick="markActiveRevisionSetDone()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">✓ Mark Set Done</button>
-            <button type="button" onclick="closePracticeContentPanel()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold transition">Close</button>
+            <button type="button" id="timer-content-done-btn" onclick="markActiveRevisionSetDone()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm cursor-pointer">✓ Save &amp; Done</button>
+            <button type="button" onclick="closePracticeContentPanel()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold transition cursor-pointer">Close</button>
           </div>
         </div>
         <div id="timer-content-body" class="text-base leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-line bg-amber-50/40 dark:bg-slate-800/50 border border-amber-100 dark:border-slate-700 rounded-xl p-4 sm:p-5 select-text"></div>
@@ -2619,6 +2621,20 @@
       const formatted = formatClock(shownSec);
       displayEl.textContent = formatted;
 
+      const miniClock = document.getElementById('timer-content-live-clock');
+      const miniToggle = document.getElementById('timer-content-toggle-btn');
+      if (miniClock) {
+        miniClock.textContent = formatted;
+        miniClock.className = timerState.running
+          ? 'px-3 py-1.5 rounded-lg bg-slate-950 text-amber-300 font-black text-xs sm:text-sm tabular-nums tracking-wide ring-2 ring-amber-400/60'
+          : timerState.completed
+            ? 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-black text-xs sm:text-sm tabular-nums tracking-wide'
+            : 'px-3 py-1.5 rounded-lg bg-slate-950 text-slate-200 font-black text-xs sm:text-sm tabular-nums tracking-wide';
+      }
+      if (miniToggle) {
+        miniToggle.textContent = timerState.running ? '⏸ Pause' : (elapsedSec > 0 && !timerState.completed ? '▶ Resume' : '▶ Start');
+      }
+
       const curLapSec = Math.max(0, (elapsedMs - timerState.lapElapsedBaseMs) / 1000);
       if (curLapEl) curLapEl.textContent = formatClock(curLapSec);
 
@@ -2962,6 +2978,11 @@
         showToast('Practice session saved locally! Sign in to sync.', 'info');
       }
 
+      // If practicing a linked Revision Hub set, record its timeTakenSec and mark done
+      if (activeRevSetRef) {
+        await recordRevisionSetCompletion(activeRevSetRef.noteId, activeRevSetRef.setIdx, elapsedSec);
+      }
+
       document.getElementById('timer-label').value = '';
       resetTimer();
     };
@@ -3148,6 +3169,7 @@
             ps.id = prev.id;
             ps.done = !!prev.done;
             if (prev.content) ps.content = prev.content;
+            if (prev.timeTakenSec) ps.timeTakenSec = prev.timeTakenSec;
           }
         });
       }
@@ -3258,22 +3280,63 @@
       if (bodyEl) bodyEl.style.fontSize = `${practiceFontSizePx}px`;
     };
 
+    async function recordRevisionSetCompletion(noteId, setIdx, elapsedSec) {
+      const note = state.revisionNotes.find(x => x.id === noteId);
+      if (!note || !Array.isArray(note.sets) || !note.sets[setIdx]) return;
+      const updatedSets = note.sets.map((s, i) => i === setIdx
+        ? { ...s, done: true, ...(elapsedSec && elapsedSec >= 5 ? { timeTakenSec: elapsedSec } : {}) }
+        : s);
+      const updated = { ...note, sets: updatedSets };
+      const idx = state.revisionNotes.findIndex(x => x.id === noteId);
+      if (idx >= 0) state.revisionNotes[idx] = updated;
+      persistCurrentState();
+      renderRevisionHub();
+
+      if (state.user && db) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'users', state.userId, 'revisionNotes', noteId), updated);
+        } catch (err) {
+          setAuthError(explainFirebaseError(err));
+          setSyncStatus('err', 'Sync Error');
+        }
+      }
+    }
+
+    function resolveValidTimerTopic(rawTopic, subject) {
+      const fallback = SUBJECT_TO_TIMER_TOPIC[subject] || 'Custom';
+      if (rawTopic && Object.prototype.hasOwnProperty.call(TOPIC_DEFAULT_TARGET, rawTopic)) {
+        return rawTopic;
+      }
+      return fallback;
+    }
+
     window.markActiveRevisionSetDone = async () => {
       if (!activeRevSetRef) return;
-      const { noteId, setIdx } = activeRevSetRef;
-      const note = state.revisionNotes.find(x => x.id === noteId);
-      if (note && note.sets && note.sets[setIdx] && !note.sets[setIdx].done) {
-        await window.toggleRevisionSetDone(noteId, setIdx);
+      const elapsedSec = Math.round(getTimerElapsedMs() / 1000);
+      if (elapsedSec >= 5) {
+        await window.savePracticeSession();
+        showToast('Saved time & marked set done! ✅', 'success');
+      } else {
+        await recordRevisionSetCompletion(activeRevSetRef.noteId, activeRevSetRef.setIdx, 0);
+        showToast('Practice set marked complete! ✅', 'success');
       }
-      showToast('Practice set marked complete! ✅', 'success');
     };
 
     window.previewRevisionSet = (noteId, setIdx) => {
       const note = state.revisionNotes.find(x => x.id === noteId);
       if (!note || !Array.isArray(note.sets) || !note.sets[setIdx]) return;
       const s = note.sets[setIdx];
+      const topic = resolveValidTimerTopic(s.topic, note.subject);
+      const minutes = parseFloat(s.targetMin) || 10;
+
+      // Sync timer settings (paused/ready) so pressing Start uses THIS set's time & topic
+      window.clearLinkedRoutineBlock();
+      window.applyTimerPreset(minutes, topic, minutes);
+      document.getElementById('timer-label').value = `${note.title} — ${s.name}`;
+
       showPracticeContentPanel(`${note.title} — ${s.name}`, s.content || 'No passage text attached to this set yet.', noteId, setIdx);
       switchTab('timer');
+      updateTimerDisplay();
       document.getElementById('timer-content-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
@@ -3281,7 +3344,7 @@
       const note = state.revisionNotes.find(x => x.id === noteId);
       if (!note || !Array.isArray(note.sets) || !note.sets[setIdx]) return;
       const s = note.sets[setIdx];
-      const topic = s.topic || SUBJECT_TO_TIMER_TOPIC[note.subject] || 'Custom';
+      const topic = resolveValidTimerTopic(s.topic, note.subject);
       const minutes = parseFloat(s.targetMin) || 10;
 
       window.clearLinkedRoutineBlock();
@@ -3291,7 +3354,6 @@
       if (s.content) {
         showPracticeContentPanel(`${note.title} — ${s.name}`, s.content, noteId, setIdx);
       } else {
-        activeRevSetRef = { noteId, setIdx };
         showPracticeContentPanel(
           `${note.title} — ${s.name}`,
           `No passage/question text saved inside this set yet.\nSolve from your PDF or re-import the pack with "content" attached.`,
@@ -3302,7 +3364,14 @@
 
       switchTab('timer');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      window.toggleTimerStartPause();
+      // Start countdown immediately using exact configured duration
+      timerState.startedAt = Date.now();
+      timerState.running = true;
+      timerState.completed = false;
+      stopTimerInterval();
+      timerState.intervalId = setInterval(tickTimer, 200);
+      updateTimerDisplay();
+      renderTimerLaps();
       showToast(`Started ${minutes}m timer for ${s.name}`, 'info');
     };
 
@@ -3469,6 +3538,7 @@
                         <span class="text-xs font-semibold truncate ${s.done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(s.name)}</span>
                       </button>
                       <div class="flex items-center gap-1.5 shrink-0">
+                        ${s.timeTakenSec ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold tabular-nums" title="Last recorded time">⏱ ${formatDurationShort(s.timeTakenSec)}</span>` : ''}
                         ${s.content ? `<button type="button" onclick="previewRevisionSet('${n.id}', ${si})" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-[11px] font-semibold transition cursor-pointer" title="View content">View</button>` : ''}
                         <button type="button" onclick="startTimerForRevisionSet('${n.id}', ${si})" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 dark:bg-amber-500/20 dark:hover:bg-amber-500/30 text-amber-800 dark:text-amber-300 text-[11px] font-bold whitespace-nowrap transition cursor-pointer">
                           ▶ ${s.targetMin || 10}m

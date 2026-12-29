@@ -590,8 +590,8 @@
               <input type="text" id="timer-label" placeholder="e.g., Floor Puzzle Set #1" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Target / Set (min)</label>
-              <input type="number" id="timer-target-min" min="0.5" max="120" step="0.5" value="3" oninput="renderTimerLaps()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Target / Time (min)</label>
+              <input type="number" id="timer-target-min" min="0.5" max="240" step="0.5" value="3" oninput="onTimerTargetMinInput()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-400" />
             </div>
           </div>
 
@@ -681,10 +681,31 @@
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <span id="timer-content-live-clock" class="px-3 py-1.5 rounded-lg bg-slate-950 text-amber-300 font-black text-xs sm:text-sm tabular-nums tracking-wide">00:00</span>
             <button type="button" id="timer-content-toggle-btn" onclick="toggleTimerStartPause()" class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition cursor-pointer">▶ Start</button>
+            <button type="button" id="timer-content-edit-time-btn" onclick="toggleInlineSetTimeEdit()" class="hidden px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition cursor-pointer" title="Edit this set's time">✎ Time</button>
             <button type="button" onclick="adjustPracticeFont(-1)" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Smaller text">A-</button>
             <button type="button" onclick="adjustPracticeFont(1)" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Larger text">A+</button>
             <button type="button" id="timer-content-done-btn" onclick="markActiveRevisionSetDone()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm cursor-pointer">✓ Save &amp; Done</button>
             <button type="button" onclick="closePracticeContentPanel()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold transition cursor-pointer">Close</button>
+          </div>
+        </div>
+
+        <!-- Inline Edit Time Bar (for active Revision Set) -->
+        <div id="timer-inline-time-edit" class="hidden flex flex-wrap items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Set target time (min):</span>
+          <input type="number" id="timer-inline-time-input" min="0.5" max="240" step="0.5" value="5" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          <button type="button" onclick="saveInlineSetTime()" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition cursor-pointer">Save &amp; Apply</button>
+          <button type="button" onclick="document.getElementById('timer-inline-time-edit').classList.add('hidden')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">Cancel</button>
+        </div>
+
+        <!-- Go to Next Set Prompt Banner (shown on Time's up or Save & Done) -->
+        <div id="timer-next-banner" class="hidden p-4 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p id="timer-next-heading" class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Great job! Ready for the next set?</p>
+            <p id="timer-next-label" class="text-sm font-extrabold text-slate-900 dark:text-white truncate mt-0.5">—</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="timer-next-go-btn" onclick="goToNextRevisionSet()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm cursor-pointer">Go to Next Set →</button>
+            <button type="button" onclick="hideNextSetBanner()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">Stay Here</button>
           </div>
         </div>
         <div id="timer-content-body" class="text-base leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-line bg-amber-50/40 dark:bg-slate-800/50 border border-amber-100 dark:border-slate-700 rounded-xl p-4 sm:p-5 select-text"></div>
@@ -2683,7 +2704,10 @@
           timerState.completed = true;
           stopTimerInterval();
           playTimerChime();
-          showToast("Time's up! Save your log or mark the block done 🎉", 'success');
+          showToast("Time's up! Save your log or move to next set 🎉", 'success');
+          if (activeRevSetRef) {
+            showNextSetBanner("Time's up! Go to the next set?");
+          }
         }
       }
       updateTimerDisplay();
@@ -2714,9 +2738,34 @@
 
     window.onTimerTopicChange = () => {
       const topic = document.getElementById('timer-topic').value;
+      const defaultMin = TOPIC_DEFAULT_TARGET[topic];
       const targetInput = document.getElementById('timer-target-min');
-      if (targetInput && TOPIC_DEFAULT_TARGET[topic]) {
-        targetInput.value = TOPIC_DEFAULT_TARGET[topic];
+      const customInput = document.getElementById('timer-custom-min');
+      if (targetInput && defaultMin) {
+        targetInput.value = defaultMin;
+      }
+      if (defaultMin && timerState.mode === 'countdown' && !timerState.running) {
+        timerState.durationSec = Math.max(30, Math.round(defaultMin * 60));
+        timerState.accumulatedMs = 0;
+        timerState.lapElapsedBaseMs = 0;
+        timerState.laps = [];
+        timerState.completed = false;
+        if (customInput) customInput.value = defaultMin;
+        updateTimerDisplay();
+      }
+      renderTimerLaps();
+    };
+
+    window.onTimerTargetMinInput = () => {
+      const val = parseFloat(document.getElementById('timer-target-min').value);
+      if (val && val > 0 && timerState.mode === 'countdown' && !timerState.running) {
+        timerState.durationSec = Math.max(30, Math.round(val * 60));
+        timerState.accumulatedMs = 0;
+        timerState.lapElapsedBaseMs = 0;
+        timerState.completed = false;
+        const customInput = document.getElementById('timer-custom-min');
+        if (customInput) customInput.value = val;
+        updateTimerDisplay();
       }
       renderTimerLaps();
     };
@@ -2733,6 +2782,8 @@
       }
       if (topic) document.getElementById('timer-topic').value = topic;
       if (targetMin) document.getElementById('timer-target-min').value = targetMin;
+      const customInput = document.getElementById('timer-custom-min');
+      if (customInput) customInput.value = minutes;
       updateTimerDisplay();
       renderTimerLaps();
     };
@@ -2746,6 +2797,8 @@
       resetTimer();
       timerState.mode = 'countdown';
       timerState.durationSec = Math.max(30, Math.round(val * 60));
+      const targetInput = document.getElementById('timer-target-min');
+      if (targetInput) targetInput.value = val;
       updateTimerDisplay();
       showToast(`Countdown set to ${val} min`, 'info');
     };
@@ -2978,9 +3031,10 @@
         showToast('Practice session saved locally! Sign in to sync.', 'info');
       }
 
-      // If practicing a linked Revision Hub set, record its timeTakenSec and mark done
+      // If practicing a linked Revision Hub set, record its timeTakenSec, mark done & prompt next
       if (activeRevSetRef) {
         await recordRevisionSetCompletion(activeRevSetRef.noteId, activeRevSetRef.setIdx, elapsedSec);
+        showNextSetBanner('Saved & marked done! Go to next set?');
       }
 
       document.getElementById('timer-label').value = '';
@@ -3247,24 +3301,126 @@
     };
 
     let activeRevSetRef = null; // { noteId, setIdx }
+    let nextRevSetRef = null;   // { noteId, setIdx }
     let practiceFontSizePx = 16;
+
+    function findNextPendingSet(noteId, currentIdx) {
+      const note = state.revisionNotes.find(x => x.id === noteId);
+      if (!note || !Array.isArray(note.sets)) return null;
+      // Search forward first
+      for (let i = currentIdx + 1; i < note.sets.length; i++) {
+        if (!note.sets[i].done) return { noteId, setIdx: i, set: note.sets[i] };
+      }
+      // Wrap around to any earlier unchecked set
+      for (let i = 0; i < currentIdx; i++) {
+        if (!note.sets[i].done) return { noteId, setIdx: i, set: note.sets[i] };
+      }
+      return null;
+    }
+
+    function showNextSetBanner(headingText) {
+      const banner = document.getElementById('timer-next-banner');
+      const heading = document.getElementById('timer-next-heading');
+      const label = document.getElementById('timer-next-label');
+      const goBtn = document.getElementById('timer-next-go-btn');
+      if (!banner || !activeRevSetRef) return;
+
+      const next = findNextPendingSet(activeRevSetRef.noteId, activeRevSetRef.setIdx);
+      if (next) {
+        nextRevSetRef = { noteId: next.noteId, setIdx: next.setIdx };
+        if (heading) heading.textContent = headingText || 'Ready for the next set?';
+        if (label) label.textContent = `${next.set.name} (${next.set.targetMin || 10} min)`;
+        if (goBtn) {
+          goBtn.textContent = 'Go to Next Set →';
+          goBtn.onclick = () => window.goToNextRevisionSet();
+        }
+      } else {
+        nextRevSetRef = null;
+        if (heading) heading.textContent = 'All sets in this chapter completed! 🎉';
+        if (label) label.textContent = 'Awesome work! Head back to Revision Hub to review notes & mistakes.';
+        if (goBtn) {
+          goBtn.textContent = 'Open Revision Hub →';
+          goBtn.onclick = () => { hideNextSetBanner(); switchTab('revision'); };
+        }
+      }
+      banner.classList.remove('hidden');
+      banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    window.hideNextSetBanner = () => {
+      const banner = document.getElementById('timer-next-banner');
+      if (banner) banner.classList.add('hidden');
+    };
+
+    window.goToNextRevisionSet = () => {
+      if (!nextRevSetRef) return;
+      const { noteId, setIdx } = nextRevSetRef;
+      window.hideNextSetBanner();
+      window.startTimerForRevisionSet(noteId, setIdx);
+    };
+
+    window.toggleInlineSetTimeEdit = () => {
+      const box = document.getElementById('timer-inline-time-edit');
+      const input = document.getElementById('timer-inline-time-input');
+      if (!box || !activeRevSetRef) return;
+      const note = state.revisionNotes.find(x => x.id === activeRevSetRef.noteId);
+      const curMin = note?.sets?.[activeRevSetRef.setIdx]?.targetMin || parseFloat(document.getElementById('timer-target-min').value) || 5;
+      if (input) input.value = curMin;
+      box.classList.toggle('hidden');
+    };
+
+    window.saveInlineSetTime = async () => {
+      if (!activeRevSetRef) return;
+      const val = parseFloat(document.getElementById('timer-inline-time-input').value);
+      if (!val || val <= 0) {
+        showToast('Enter valid minutes', 'error');
+        return;
+      }
+      const { noteId, setIdx } = activeRevSetRef;
+      const note = state.revisionNotes.find(x => x.id === noteId);
+      if (!note || !Array.isArray(note.sets) || !note.sets[setIdx]) return;
+
+      const updatedSets = note.sets.map((s, i) => i === setIdx ? { ...s, targetMin: val } : s);
+      const updated = { ...note, sets: updatedSets };
+      const idx = state.revisionNotes.findIndex(x => x.id === noteId);
+      if (idx >= 0) state.revisionNotes[idx] = updated;
+      persistCurrentState();
+      renderRevisionHub();
+
+      // Apply immediately to countdown timer
+      const topic = resolveValidTimerTopic(updatedSets[setIdx].topic, note.subject);
+      window.applyTimerPreset(val, topic, val);
+      document.getElementById('timer-inline-time-edit').classList.add('hidden');
+
+      if (state.user && db) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'users', state.userId, 'revisionNotes', noteId), updated);
+        } catch (err) {
+          setAuthError(explainFirebaseError(err));
+          setSyncStatus('err', 'Sync Error');
+        }
+      }
+      showToast(`Set timer updated to ${val} min!`, 'success');
+    };
 
     function showPracticeContentPanel(title, content, noteId = null, setIdx = null) {
       const panel = document.getElementById('timer-content-panel');
       const titleEl = document.getElementById('timer-content-title');
       const bodyEl = document.getElementById('timer-content-body');
       const doneBtn = document.getElementById('timer-content-done-btn');
+      const editTimeBtn = document.getElementById('timer-content-edit-time-btn');
       const notesEl = document.getElementById('timer-content-notes');
       if (!panel || !bodyEl) return;
 
       activeRevSetRef = (noteId !== null && setIdx !== null) ? { noteId, setIdx } : null;
+      window.hideNextSetBanner();
+      document.getElementById('timer-inline-time-edit')?.classList.add('hidden');
       if (titleEl) titleEl.textContent = title || 'Practice Content';
       bodyEl.textContent = content || '';
       bodyEl.style.fontSize = `${practiceFontSizePx}px`;
       if (notesEl) notesEl.value = '';
-      if (doneBtn) {
-        doneBtn.classList.toggle('hidden', !activeRevSetRef);
-      }
+      if (doneBtn) doneBtn.classList.toggle('hidden', !activeRevSetRef);
+      if (editTimeBtn) editTimeBtn.classList.toggle('hidden', !activeRevSetRef);
       panel.classList.remove('hidden');
     }
 
@@ -3319,6 +3475,7 @@
       } else {
         await recordRevisionSetCompletion(activeRevSetRef.noteId, activeRevSetRef.setIdx, 0);
         showToast('Practice set marked complete! ✅', 'success');
+        showNextSetBanner('Marked done! Ready for the next set?');
       }
     };
 

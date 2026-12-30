@@ -142,7 +142,7 @@ export function renderMockEngine(container, { module, difficulty, negativeMarkin
           </div>
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
             <p class="text-[10px] font-bold uppercase text-slate-500">Target Speed</p>
-            <p class="text-lg font-black text-amber-600 dark:text-amber-400 mt-0.5">≤ ${difficulty === 'mains' ? module.targetSecMains : module.targetSecPrelims}s / Q</p>
+            <p class="text-lg font-black text-amber-600 dark:text-amber-400 mt-0.5">≤ ${difficulty === 'long' ? module.targetSecMains + 12 : difficulty === 'mains' ? module.targetSecMains : module.targetSecPrelims}s / Q</p>
           </div>
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
             <p class="text-[10px] font-bold uppercase text-slate-500">Marking</p>

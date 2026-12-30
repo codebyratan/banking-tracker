@@ -51,16 +51,22 @@ function cleanupMock() {
 function updateDifficultyButtons() {
   const pBtn = document.getElementById('diff-prelims-btn');
   const mBtn = document.getElementById('diff-mains-btn');
-  const isMains = progress.difficulty === 'mains';
+  const lBtn = document.getElementById('diff-long-btn');
+  const d = progress.difficulty;
   if (pBtn) {
-    pBtn.className = !isMains
-      ? 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-indigo-600 text-white shadow-sm transition cursor-pointer'
-      : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-300 transition cursor-pointer';
+    pBtn.className = d === 'prelims'
+      ? 'px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-indigo-600 text-white shadow-sm transition cursor-pointer'
+      : 'px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-300 transition cursor-pointer';
   }
   if (mBtn) {
-    mBtn.className = isMains
-      ? 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-rose-600 text-white shadow-sm transition cursor-pointer'
-      : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-300 transition cursor-pointer';
+    mBtn.className = d === 'mains'
+      ? 'px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-rose-600 text-white shadow-sm transition cursor-pointer'
+      : 'px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-300 transition cursor-pointer';
+  }
+  if (lBtn) {
+    lBtn.className = d === 'long'
+      ? 'px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-amber-400 text-slate-950 shadow-sm transition cursor-pointer'
+      : 'px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-300 transition cursor-pointer';
   }
 }
 
@@ -334,6 +340,13 @@ document.getElementById('diff-prelims-btn')?.addEventListener('click', () => {
 
 document.getElementById('diff-mains-btn')?.addEventListener('click', () => {
   progress.difficulty = 'mains';
+  saveProgress(progress);
+  lastAudit = null;
+  renderAll();
+});
+
+document.getElementById('diff-long-btn')?.addEventListener('click', () => {
+  progress.difficulty = 'long';
   saveProgress(progress);
   lastAudit = null;
   renderAll();

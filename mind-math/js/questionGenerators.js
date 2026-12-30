@@ -703,13 +703,367 @@ function genBodmasQuestion(difficulty) {
   };
 }
 
+// ==================== SBI PO LONG MULTI-TERM EQUATIONS ====================
+function genPercentLong() {
+  // 4-term real SBI PO equation: split + flip + fraction + fraction
+  const p1 = pick([48, 52, 46, 54, 92, 108, 76, 88]);
+  const b1 = pick([450, 650, 750, 850, 950, 1250]);
+  const v1 = (p1 * b1) / 100;
+
+  const p2 = pick([24, 32, 36, 44, 56, 64, 68, 72, 84, 96]);
+  const b2 = pick([250, 500, 750]);
+  const v2 = (p2 * b2) / 100;
+
+  const f3 = pick([
+    { pct: '37.5%', num: 3, den: 8 },
+    { pct: '62.5%', num: 5, den: 8 },
+    { pct: '87.5%', num: 7, den: 8 },
+    { pct: '16.66%', num: 1, den: 6 }
+  ]);
+  const k3 = randInt(40, 110);
+  const b3 = f3.den * k3;
+  const v3 = f3.num * k3;
+
+  const f4 = pick([
+    { pct: '12.5%', num: 1, den: 8 },
+    { pct: '14.28%', num: 1, den: 7 },
+    { pct: '33.33%', num: 1, den: 3 },
+    { pct: '25%', num: 1, den: 4 }
+  ]);
+  const k4 = randInt(30, 95);
+  const b4 = f4.den * k4;
+  const v4 = f4.num * k4;
+
+  const ans = v1 + v2 - v3 + v4;
+  if (ans <= 50) return genPercentLong();
+
+  const { options, correctKey } = makeNumericOptions(
+    ans,
+    [-12, 12, -24, 24, -18, 18, -36, 36, -8, 8, -30, 30],
+    fmtNum
+  );
+
+  return {
+    moduleId: 'percent',
+    difficulty: 'long',
+    prompt: `${p1}% of ${b1} + ${p2}% of ${b2} − ${f3.pct} of ${b3} + ${f4.pct} of ${b4} = ?`,
+    tag: 'SBI PO Long',
+    hints: [
+      `Break into 4 clean chunks! Term 1: anchor-split ${p1}% of ${b1}.`,
+      `Term 2: flip ${p2}% of ${b2} → ${b2}% of ${p2} = ${fmtNum(v2)}.`,
+      `Term 3 = ${f3.num}/${f3.den} × ${b3} = ${v3}; Term 4 = ${f4.num}/${f4.den} × ${b4} = ${v4}. Combine!`
+    ],
+    shortcutSteps: [
+      `Term 1 (Anchor Split): ${p1}% of ${b1} = ${fmtNum(v1)}.`,
+      `Term 2 (Flip Trick): ${b2}% of ${p2} = ${fmtNum(v2)}.`,
+      `Term 3 (Fraction): (${f3.num}/${f3.den}) × ${b3} = ${v3}.`,
+      `Term 4 (Fraction): (${f4.num}/${f4.den}) × ${b4} = ${v4}.`,
+      `Combine: ${fmtNum(v1)} + ${fmtNum(v2)} − ${v3} + ${v4} = ${fmtNum(ans)}.`
+    ],
+    visualBoxes: [
+      { label: `${p1}% of ${b1}`, value: fmtNum(v1), tone: 'indigo' },
+      { op: '+' },
+      { label: `${b2}% of ${p2}`, value: fmtNum(v2), tone: 'amber' },
+      { op: '−' },
+      { label: `${f3.pct} of ${b3}`, value: String(v3), tone: 'rose' },
+      { op: '+' },
+      { label: `${f4.pct} of ${b4}`, value: String(v4), tone: 'sky' },
+      { op: '=' },
+      { label: 'Answer', value: fmtNum(ans), tone: 'emerald' }
+    ],
+    options,
+    correctKey,
+    answerDisplay: fmtNum(ans)
+  };
+}
+
+function genApproxLong() {
+  // 5-term SBI PO monster approximation chain
+  const pc = pick([
+    { raw: 47.89, clean: 48 }, { raw: 62.42, clean: 62.5 },
+    { raw: 37.61, clean: 37.5 }, { raw: 74.91, clean: 75 }
+  ]);
+  const bClean = pick([640, 800, 840, 960, 1200]);
+  const bRaw = (bClean + pick([-0.3, 0.2, -0.4])).toFixed(1);
+  const v1 = Math.round((pc.clean * bClean) / 100);
+
+  const a = randInt(16, 29);
+  const b = randInt(12, 22);
+  const aRaw = (a + pick([-0.11, 0.09, -0.08, 0.12])).toFixed(2);
+  const bRaw2 = (b + pick([0.08, -0.09, 0.11, -0.1])).toFixed(2);
+  const v2 = a * b;
+
+  const r = pick([21, 24, 25, 27, 29, 31, 32, 35]);
+  const sqRaw = (r * r + pick([-0.3, 0.4, -0.2])).toFixed(1);
+
+  const divD = pick([12, 14, 15, 16, 18, 24]);
+  const divQ = randInt(18, 45);
+  const divN = (divD * divQ + pick([-0.3, 0.4, -0.2])).toFixed(1);
+  const divDRaw = (divD + pick([0.03, -0.04, 0.02])).toFixed(2);
+
+  const sBase = pick([14, 16, 18, 19, 21, 22, 23]);
+  const sRaw = (sBase + pick([-0.04, 0.03, 0.05])).toFixed(2);
+  const v5 = sBase * sBase;
+
+  const ans = v1 + v2 - r + divQ - v5;
+  if (ans <= 40) return genApproxLong();
+
+  const { options, correctKey } = makeNumericOptions(
+    ans,
+    [-18, 18, -32, 32, -25, 25, -45, 45, -12, 12],
+    (v) => String(Math.round(v))
+  );
+
+  return {
+    moduleId: 'approx',
+    difficulty: 'long',
+    prompt: `${pc.raw}% of ${bRaw} + ${aRaw} × ${bRaw2} − √(${sqRaw}) + ${divN} ÷ ${divDRaw} − ${sRaw}² ≈ ?`,
+    tag: 'SBI PO Long',
+    hints: [
+      `Round all 5 terms cleanly first: ${pc.clean}% of ${bClean} + ${a}×${b} − √${r * r} + ${divD * divQ}÷${divD} − ${sBase}².`,
+      `Evaluate first 3 terms: ${v1} + ${v2} − ${r} = ${v1 + v2 - r}.`,
+      `Division = ${divQ}, square = ${v5}. Combine: ${v1 + v2 - r} + ${divQ} − ${v5}.`
+    ],
+    shortcutSteps: [
+      `Term 1: ${pc.clean}% of ${bClean} = ${v1}.`,
+      `Term 2: ${a} × ${b} = ${v2}.`,
+      `Term 3: √${r * r} = ${r}.`,
+      `Term 4: ${divD * divQ} ÷ ${divD} = ${divQ}.`,
+      `Term 5: ${sBase}² = ${v5}.`,
+      `Total: ${v1} + ${v2} − ${r} + ${divQ} − ${v5} ≈ ${ans}.`
+    ],
+    visualBoxes: [
+      { label: `${pc.clean}% of ${bClean}`, value: String(v1), tone: 'indigo' },
+      { op: '+' },
+      { label: `${a} × ${b}`, value: String(v2), tone: 'sky' },
+      { op: '−' },
+      { label: `√${r * r}`, value: String(r), tone: 'violet' },
+      { op: '+' },
+      { label: 'Div', value: String(divQ), tone: 'amber' },
+      { op: '−' },
+      { label: `${sBase}²`, value: String(v5), tone: 'rose' },
+      { op: '≈' },
+      { label: 'Closest', value: String(ans), tone: 'emerald' }
+    ],
+    options,
+    correctKey,
+    answerDisplay: `≈ ${ans}`
+  };
+}
+
+function genEliminationLong() {
+  // 4-term exact SBI PO monster integer equation, UNIQUE under (Unit Digit + Digital Sum)
+  const a = randInt(240, 790);
+  const b = randInt(17, 48);
+  const c = randInt(180, 650);
+  const d = randInt(13, 39);
+  const e = randInt(140, 460);
+  const f = randInt(11, 27);
+  const g = randInt(32, 79);
+
+  const ans = a * b + c * d - e * f + g * g;
+  if (ans <= 500) return genEliminationLong();
+
+  const u1 = ((a % 10) * (b % 10)) % 10;
+  const u2 = ((c % 10) * (d % 10)) % 10;
+  const u3 = ((e % 10) * (f % 10)) % 10;
+  const u4 = ((g % 10) * (g % 10)) % 10;
+  const ansUnit = ((ans % 10) + 10) % 10;
+
+  const ds1 = digitalSum(digitalSum(a) * digitalSum(b));
+  const ds2 = digitalSum(digitalSum(c) * digitalSum(d));
+  const ds3 = digitalSum(digitalSum(e) * digitalSum(f));
+  const ds4 = digitalSum(digitalSum(g) ** 2);
+  const ansDS = digitalSum(ans);
+
+  const distractors = [];
+  const usedVals = new Set([ans]);
+
+  for (const off of shuffle([10, -10, 20, -20, 30, -30, 40, -40, 100, -100, 110, -110])) {
+    if (distractors.length >= 2) break;
+    const cand = ans + off;
+    if (cand > 0 && !usedVals.has(cand) && (cand % 10) === ansUnit && digitalSum(cand) !== ansDS) {
+      usedVals.add(cand);
+      distractors.push(cand);
+    }
+  }
+  for (const off of shuffle([2, -2, 3, -3, 4, -4, 6, -6, 12, -12, 14, -14, 18, -18])) {
+    if (distractors.length >= 4) break;
+    const cand = ans + off;
+    if (cand > 0 && !usedVals.has(cand) && (cand % 10) !== ansUnit) {
+      usedVals.add(cand);
+      distractors.push(cand);
+    }
+  }
+  let fb = 11;
+  while (distractors.length < 4) {
+    const cand = ans + fb;
+    if (!usedVals.has(cand) && !((cand % 10) === ansUnit && digitalSum(cand) === ansDS)) {
+      usedVals.add(cand);
+      distractors.push(cand);
+    }
+    fb += 1;
+  }
+
+  const rawOptions = shuffle([
+    { value: ans, isCorrect: true },
+    ...distractors.map(v => ({ value: v, isCorrect: false }))
+  ]);
+
+  return {
+    moduleId: 'elimination',
+    difficulty: 'long',
+    prompt: `${a} × ${b} + ${c} × ${d} − ${e} × ${f} + ${g}² = ?`,
+    tag: 'SBI PO Long',
+    hints: [
+      `This looks huge — NEVER multiply! Compute ONLY the last digit of all 4 terms.`,
+      `Unit digits: ${u1} + ${u2} − ${u3} + ${u4} → ends in ${ansUnit}. Kill options not ending in ${ansUnit}!`,
+      `Two options survive ending in ${ansUnit}. Digital Sum: ${ds1} + ${ds2} − ${ds3} + ${ds4} → target DS = ${ansDS}!`
+    ],
+    shortcutSteps: [
+      `Unit Digit: (${a % 10}×${b % 10}) + (${c % 10}×${d % 10}) − (${e % 10}×${f % 10}) + ${g % 10}² → ${u1}+${u2}−${u3}+${u4} → ends in ${ansUnit}.`,
+      `Digital Sum: DS(${ds1} + ${ds2} − ${ds3} + ${ds4}) = ${ansDS}.`,
+      `ONLY ${fmtNum(ans)} satisfies BOTH (Unit ${ansUnit}, DS ${ansDS})!`
+    ],
+    visualBoxes: [
+      { label: 'Unit Digits', value: `${u1}+${u2}−${u3}+${u4} → ${ansUnit}`, tone: 'amber' },
+      { op: '→' },
+      { label: 'Digital Sum', value: `DS = ${ansDS}`, tone: 'violet' },
+      { op: '→' },
+      { label: 'Unique Answer', value: fmtNum(ans), tone: 'emerald' }
+    ],
+    options: rawOptions.map((o, i) => ({
+      key: ['A', 'B', 'C', 'D', 'E'][i],
+      label: fmtNum(o.value),
+      value: o.value
+    })),
+    correctKey: ['A', 'B', 'C', 'D', 'E'][rawOptions.findIndex(o => o.isCorrect)],
+    answerDisplay: `${fmtNum(ans)} (Unit: ${ansUnit}, DS: ${ansDS})`
+  };
+}
+
+function genDivisionLong() {
+  // Real SBI PO DI table share question: [(A + B) ÷ (C + D)] × 100 ≈ ?
+  const a = randInt(1420, 3980);
+  const b = randInt(1180, 3450);
+  const c = randInt(2450, 5200);
+  const d = randInt(2120, 4800);
+  const numSum = a + b;
+  const denSum = c + d;
+  if (numSum >= denSum * 1.15 || numSum <= denSum * 0.25) return genDivisionLong();
+
+  const ans = (numSum / denSum) * 100;
+  const roundedAns = Math.round(ans * 10) / 10;
+  const halfDen = Math.round(denSum / 2);
+  const diff = numSum - halfDen;
+
+  const { options, correctKey } = makeNumericOptions(
+    roundedAns,
+    [-3.4, 3.4, -1.8, 1.8, -5.1, 5.1, -2.5, 2.5],
+    (v) => `${v.toFixed(1)}%`
+  );
+
+  return {
+    moduleId: 'division',
+    difficulty: 'long',
+    prompt: `[(${a} + ${b}) ÷ (${c} + ${d})] × 100 ≈ ?`,
+    tag: 'SBI PO DI',
+    hints: [
+      `Add numerator and denominator cleanly by grouping thousands & hundreds: ${numSum} ÷ ${denSum}.`,
+      `Anchor at 50% of ${denSum} = ${halfDen}. Gap = ${diff >= 0 ? '+' : ''}${diff}.`,
+      `10% of ${denSum} ≈ ${(denSum * 0.1).toFixed(0)}, 1% ≈ ${(denSum * 0.01).toFixed(1)} → estimate exact shift from 50%.`
+    ],
+    shortcutSteps: [
+      `Sum Numerator: ${a} + ${b} = ${numSum}.`,
+      `Sum Denominator: ${c} + ${d} = ${denSum}.`,
+      `50% of ${denSum} = ${halfDen} → gap = ${diff >= 0 ? '+' : ''}${diff} (≈ ${(ans - 50).toFixed(1)}%).`,
+      `Answer: ≈ ${roundedAns.toFixed(1)}%.`
+    ],
+    visualBoxes: [
+      { label: `${a}+${b}`, value: String(numSum), tone: 'indigo' },
+      { op: '÷' },
+      { label: `${c}+${d}`, value: String(denSum), tone: 'violet' },
+      { op: '× 100' },
+      { label: 'Answer', value: `≈ ${roundedAns.toFixed(1)}%`, tone: 'emerald' }
+    ],
+    options,
+    correctKey,
+    answerDisplay: `≈ ${roundedAns.toFixed(1)}%`
+  };
+}
+
+function genBodmasLong() {
+  // 6-part SBI PO monster simplification: (a² - b²) + f% of base - √sq + m×n - p% of 250 = ?
+  const [a, b] = pick([[33, 17], [36, 14], [38, 12], [41, 19], [44, 16], [34, 26]]);
+  const sqDiff = (a - b) * (a + b);
+
+  const f = pick([{ pct: '37.5%', num: 3, den: 8 }, { pct: '62.5%', num: 5, den: 8 }]);
+  const k = randInt(40, 100);
+  const base = f.den * k;
+  const pctVal = f.num * k;
+
+  const root = pick([15, 18, 21, 24, 25, 27, 29, 32]);
+  const m = randInt(13, 24);
+  const n = randInt(12, 18);
+  const prod = m * n;
+
+  const p2 = pick([16, 24, 32, 48, 56, 64]);
+  const v5 = (p2 * 250) / 100;
+
+  const ans = sqDiff + pctVal - root + prod - v5;
+  if (ans <= 50) return genBodmasLong();
+
+  const { options, correctKey } = makeNumericOptions(
+    ans,
+    [-12, 12, -24, 24, -18, 18, -30, 30, -8, 8],
+    fmtNum
+  );
+
+  return {
+    moduleId: 'bodmas',
+    difficulty: 'long',
+    prompt: `${a}² − ${b}² + ${f.pct} of ${base} − √${root * root} + ${m} × ${n} − ${p2}% of 250 = ?`,
+    tag: 'SBI PO Long',
+    hints: [
+      `Split into 5 mental blocks! Block 1: (${a}−${b})(${a}+${b}) = ${sqDiff}.`,
+      `Block 2: (${f.num}/${f.den}) × ${base} = ${pctVal}; Block 3: √${root * root} = ${root}.`,
+      `Block 4: ${m} × ${n} = ${prod}; Block 5 (flip!): 250% of ${p2} = ${v5}. Combine left-to-right!`
+    ],
+    shortcutSteps: [
+      `a² − b²: (${a}−${b})(${a}+${b}) = ${a - b} × ${a + b} = ${sqDiff}.`,
+      `Fraction %: (${f.num}/${f.den}) × ${base} = ${pctVal}.`,
+      `Root: √${root * root} = ${root}.`,
+      `Multiply: ${m} × ${n} = ${prod}.`,
+      `Flip %: 250% of ${p2} = ${v5}.`,
+      `Total: ${sqDiff} + ${pctVal} − ${root} + ${prod} − ${v5} = ${fmtNum(ans)}.`
+    ],
+    visualBoxes: [
+      { label: `${a}²−${b}²`, value: String(sqDiff), tone: 'violet' },
+      { op: '+' },
+      { label: `${f.pct}`, value: String(pctVal), tone: 'sky' },
+      { op: '−' },
+      { label: `√${root * root}`, value: String(root), tone: 'rose' },
+      { op: '+' },
+      { label: `${m}×${n}`, value: String(prod), tone: 'indigo' },
+      { op: '−' },
+      { label: `250% of ${p2}`, value: String(v5), tone: 'amber' },
+      { op: '=' },
+      { label: 'Answer', value: fmtNum(ans), tone: 'emerald' }
+    ],
+    options,
+    correctKey,
+    answerDisplay: fmtNum(ans)
+  };
+}
+
 export function generateQuestion(moduleId, difficulty = 'prelims') {
+  const useLong = difficulty === 'long' || (difficulty === 'mains' && Math.random() > 0.5);
   switch (moduleId) {
-    case 'percent': return genPercentQuestion(difficulty);
-    case 'approx': return genApproxQuestion(difficulty);
-    case 'elimination': return genEliminationQuestion(difficulty);
-    case 'division': return genDivisionQuestion(difficulty);
-    case 'bodmas': return genBodmasQuestion(difficulty);
+    case 'percent': return useLong ? genPercentLong() : genPercentQuestion(difficulty);
+    case 'approx': return useLong ? genApproxLong() : genApproxQuestion(difficulty);
+    case 'elimination': return useLong ? genEliminationLong() : genEliminationQuestion(difficulty);
+    case 'division': return useLong ? genDivisionLong() : genDivisionQuestion(difficulty);
+    case 'bodmas': return useLong ? genBodmasLong() : genBodmasQuestion(difficulty);
     default: return genPercentQuestion(difficulty);
   }
 }

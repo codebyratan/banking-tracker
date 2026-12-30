@@ -1,45 +1,95 @@
-// Stage 3: Guided Practice (Untimed) — 5 dynamic questions, progressive hints, option elimination (×), Smart-Split feedback
+// Stage 2: Unlimited Practice Engine (Pre + Mains)
+// Endless fresh non-repeating questions with progressive hints, option strike-out (×),
+// keyboard shortcuts (1–5 / A–E to select, Enter to check/next, H for hint), and Visual Smart-Split feedback!
 
-import { generateQuestionSet } from '../questionGenerators.js';
+import { generateQuestion } from '../questionGenerators.js';
 import { escapeHtml, renderVisualBoxesHtml } from './NotesView.js';
 
-export function renderGuidedPractice(container, { module, difficulty, onRecordAttempt, onNextStage }) {
-  let questions = generateQuestionSet(module.id, 5, difficulty);
-  let qIdx = 0;
+export function renderGuidedPractice(container, {
+  module,
+  difficulty,
+  recentPrompts = [],
+  onRememberPrompt,
+  onRecordAttempt,
+  onSwitchDifficulty,
+  onBackToTricks
+}) {
+  let sessionCount = 0;
+  let sessionScore = 0;
+  let sessionStreak = 0;
+  let lastElapsedSec = null;
+
+  let q = generateQuestion(module.id, difficulty, recentPrompts);
+  onRememberPrompt?.(q.prompt);
+
   let hintLevel = 0;
   let selectedKey = null;
   let submitted = false;
   let struck = new Set();
   let qStartedAt = Date.now();
-  let sessionScore = 0;
-  let sessionDone = 0;
+
+  function loadNextQuestion() {
+    q = generateQuestion(module.id, difficulty, recentPrompts);
+    onRememberPrompt?.(q.prompt);
+    hintLevel = 0;
+    selectedKey = null;
+    submitted = false;
+    struck = new Set();
+    qStartedAt = Date.now();
+    draw();
+  }
+
+  function submitCurrent() {
+    if (!selectedKey || submitted) return;
+    submitted = true;
+    lastElapsedSec = Math.max(1, (Date.now() - qStartedAt) / 1000);
+    const ok = selectedKey === q.correctKey;
+    sessionCount += 1;
+    if (ok) {
+      sessionScore += 1;
+      sessionStreak += 1;
+    } else {
+      sessionStreak = 0;
+    }
+    onRecordAttempt(ok, lastElapsedSec);
+    draw();
+  }
 
   function draw() {
-    const q = questions[qIdx];
     const isCorrect = submitted && selectedKey === q.correctKey;
-    const allFinished = qIdx === questions.length - 1 && submitted;
+    const acc = sessionCount > 0 ? Math.round((sessionScore / sessionCount) * 100) : null;
 
     container.innerHTML = `
-      <div class="space-y-5 fade-in">
-        <!-- Header Bar -->
+      <div class="space-y-4 fade-in">
+        <!-- Practice Top Bar -->
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">Untimed • Question ${qIdx + 1} / ${questions.length}</span>
-            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase">${escapeHtml(difficulty)}</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-black bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+              ∞ Unlimited • Q#${sessionCount + (submitted ? 0 : 1)}
+            </span>
+            <button type="button" id="up-diff-toggle" class="px-2.5 py-1 rounded-full text-xs font-black uppercase cursor-pointer transition ${difficulty === 'mains' ? 'bg-rose-600 text-white hover:bg-rose-500' : 'bg-emerald-600 text-white hover:bg-emerald-500'}" title="Click to toggle Pre / Mains">
+              ${difficulty === 'mains' ? 'Mains (Click → Pre)' : 'Pre (Click → Mains)'}
+            </button>
             <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">${escapeHtml(q.tag)}</span>
           </div>
-          <div class="flex items-center gap-3 text-xs font-bold">
-            <span class="text-emerald-600 dark:text-emerald-400">Session: ${sessionScore}/${sessionDone}</span>
-            <button type="button" id="gp-new-set-btn" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-indigo-400 transition cursor-pointer">↻ New 5 Qs</button>
+          <div class="flex flex-wrap items-center gap-2.5 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400">
+              ${sessionScore}/${sessionCount}${acc !== null ? ` (${acc}%)` : ''}
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-amber-600 dark:text-amber-400">
+              🔥 ${sessionStreak}
+            </span>
+            ${lastElapsedSec !== null && submitted ? `<span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-sky-600 dark:text-sky-400 font-mono">${lastElapsedSec.toFixed(1)}s</span>` : ''}
+            <button type="button" id="up-skip-btn" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-indigo-400 transition cursor-pointer" title="Skip to a fresh question">↻ New Q</button>
           </div>
         </div>
 
         <!-- Question Card -->
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-7 shadow-sm space-y-5">
           <!-- Expression -->
-          <div class="p-5 rounded-2xl bg-slate-950 text-white text-center">
-            <p class="text-[11px] font-bold uppercase tracking-widest text-amber-400 mb-2">Solve Mentally — No Pen/Paper</p>
-            <p class="text-xl sm:text-3xl font-black font-mono tracking-tight leading-snug">${escapeHtml(q.prompt)}</p>
+          <div class="p-5 sm:p-6 rounded-2xl bg-slate-950 text-white text-center space-y-1.5">
+            <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-amber-400">Solve Mentally • Keys: 1–5 / A–E • H Hint • Enter Check/Next</p>
+            <p class="text-xl sm:text-3xl font-black font-mono tracking-tight leading-snug break-words">${escapeHtml(q.prompt)}</p>
           </div>
 
           <!-- Progressive Hint Box -->
@@ -55,8 +105,8 @@ export function renderGuidedPractice(container, { module, difficulty, onRecordAt
           ` : ''}
 
           <!-- Options (A-E) with Strike-out Elimination -->
-          <div class="space-y-2.5">
-            <p class="text-[11px] font-semibold text-slate-400">Tip: Click the small <b>×</b> button (or right-click an option) to eliminate wrong options first.</p>
+          <div class="space-y-2">
+            <p class="text-[11px] font-semibold text-slate-400">Tip: Click the small <b>×</b> (or right-click an option) to eliminate wrong options first.</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
               ${q.options.map(opt => {
                 const isSel = selectedKey === opt.key;
@@ -87,27 +137,23 @@ export function renderGuidedPractice(container, { module, difficulty, onRecordAt
             </div>
           </div>
 
-          <!-- Controls -->
+          <!-- Action Controls -->
           <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
             <div class="flex flex-wrap items-center gap-2">
               ${!submitted ? `
-                <button type="button" id="gp-hint-btn" ${hintLevel >= q.hints.length ? 'disabled' : ''} class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${hintLevel >= q.hints.length ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700 cursor-not-allowed' : 'bg-amber-50 dark:bg-amber-500/15 border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-100'}">
+                <button type="button" id="up-hint-btn" ${hintLevel >= q.hints.length ? 'disabled' : ''} class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${hintLevel >= q.hints.length ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700 cursor-not-allowed' : 'bg-amber-50 dark:bg-amber-500/15 border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-100'}">
                   ${hintLevel >= q.hints.length ? 'All Hints Shown' : `Next Step Hint (${hintLevel}/${q.hints.length})`}
                 </button>
-                <button type="button" id="gp-submit-btn" ${!selectedKey ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer ${!selectedKey ? 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm'}">
+                <button type="button" id="up-submit-btn" ${!selectedKey ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer ${!selectedKey ? 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm'}">
                   Check Answer
                 </button>
-              ` : allFinished ? `
-                <button type="button" id="gp-start-mock-btn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">
-                  Ready! Start Mini Mock (10 Qs) →
-                </button>
               ` : `
-                <button type="button" id="gp-next-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+                <button type="button" id="up-next-btn" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">
                   Next Question →
                 </button>
               `}
             </div>
-            <button type="button" id="gp-skip-mock-btn" class="text-xs font-bold text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition cursor-pointer">Skip to Mini Mock →</button>
+            <button type="button" id="up-tricks-btn" class="text-xs font-bold text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition cursor-pointer">← Revise Trick Cards</button>
           </div>
 
           <!-- Instant Visual Smart-Split Feedback -->
@@ -115,8 +161,9 @@ export function renderGuidedPractice(container, { module, difficulty, onRecordAt
             <div class="fade-in rounded-2xl p-4 sm:p-5 border ${isCorrect ? 'bg-emerald-50/80 dark:bg-emerald-500/10 border-emerald-300 dark:border-emerald-500/40' : 'bg-rose-50/80 dark:bg-rose-500/10 border-rose-300 dark:border-rose-500/40'} space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <p class="text-sm sm:text-base font-extrabold ${isCorrect ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200'}">
-                  ${isCorrect ? '✅ Correct! Sharp mental math.' : `❌ Not quite — correct answer is Option ${q.correctKey} (${escapeHtml(q.answerDisplay)})`}
+                  ${isCorrect ? '✅ Sharp mental math! Correct.' : `❌ Correct answer: Option ${q.correctKey} (${escapeHtml(q.answerDisplay)})`}
                 </p>
+                ${lastElapsedSec !== null ? `<span class="text-xs font-mono font-bold text-slate-500">Time: ${lastElapsedSec.toFixed(1)}s</span>` : ''}
               </div>
               ${renderVisualBoxesHtml(q.visualBoxes)}
               <div class="space-y-1 text-xs sm:text-sm text-slate-700 dark:text-slate-200 pt-1">
@@ -128,13 +175,14 @@ export function renderGuidedPractice(container, { module, difficulty, onRecordAt
       </div>
     `;
 
-    // Bind events
-    container.querySelector('#gp-new-set-btn')?.addEventListener('click', () => {
-      questions = generateQuestionSet(module.id, 5, difficulty);
-      qIdx = 0; hintLevel = 0; selectedKey = null; submitted = false; struck = new Set(); qStartedAt = Date.now();
-      sessionScore = 0; sessionDone = 0;
-      draw();
+    // Events
+    container.querySelector('#up-diff-toggle')?.addEventListener('click', () => {
+      onSwitchDifficulty?.(difficulty === 'mains' ? 'pre' : 'mains');
     });
+
+    container.querySelector('#up-skip-btn')?.addEventListener('click', loadNextQuestion);
+    container.querySelector('#up-next-btn')?.addEventListener('click', loadNextQuestion);
+    container.querySelector('#up-tricks-btn')?.addEventListener('click', () => onBackToTricks?.());
 
     container.querySelectorAll('[data-opt-key]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -164,30 +212,50 @@ export function renderGuidedPractice(container, { module, difficulty, onRecordAt
       });
     });
 
-    container.querySelector('#gp-hint-btn')?.addEventListener('click', () => {
-      if (hintLevel < q.hints.length) { hintLevel += 1; draw(); }
+    container.querySelector('#up-hint-btn')?.addEventListener('click', () => {
+      if (hintLevel < q.hints.length) {
+        hintLevel += 1;
+        draw();
+      }
     });
 
-    container.querySelector('#gp-submit-btn')?.addEventListener('click', () => {
-      if (!selectedKey || submitted) return;
-      submitted = true;
-      const elapsedSec = Math.max(1, (Date.now() - qStartedAt) / 1000);
-      const ok = selectedKey === q.correctKey;
-      sessionDone += 1;
-      if (ok) sessionScore += 1;
-      onRecordAttempt(ok, elapsedSec);
-      draw();
-    });
-
-    container.querySelector('#gp-next-btn')?.addEventListener('click', () => {
-      qIdx += 1;
-      hintLevel = 0; selectedKey = null; submitted = false; struck = new Set(); qStartedAt = Date.now();
-      draw();
-    });
-
-    container.querySelector('#gp-start-mock-btn')?.addEventListener('click', onNextStage);
-    container.querySelector('#gp-skip-mock-btn')?.addEventListener('click', onNextStage);
+    container.querySelector('#up-submit-btn')?.addEventListener('click', submitCurrent);
   }
 
+  function handleKeyDown(e) {
+    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const key = e.key.toUpperCase();
+    const numMap = { '1': 'A', '2': 'B', '3': 'C', '4': 'D', '5': 'E' };
+    if (!submitted && (numMap[key] || ['A', 'B', 'C', 'D', 'E'].includes(key))) {
+      const target = numMap[key] || key;
+      if (q.options.some(o => o.key === target)) {
+        e.preventDefault();
+        struck.delete(target);
+        selectedKey = target;
+        draw();
+      }
+    } else if (!submitted && key === 'H') {
+      if (hintLevel < q.hints.length) {
+        e.preventDefault();
+        hintLevel += 1;
+        draw();
+      }
+    } else if (key === 'ENTER') {
+      if (!submitted && selectedKey) {
+        e.preventDefault();
+        submitCurrent();
+      } else if (submitted) {
+        e.preventDefault();
+        loadNextQuestion();
+      }
+    }
+  }
+
+  window.addEventListener('keydown', handleKeyDown);
   draw();
+
+  return () => {
+    window.removeEventListener('keydown', handleKeyDown);
+  };
 }

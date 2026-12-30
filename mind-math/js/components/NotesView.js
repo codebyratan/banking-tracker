@@ -1,4 +1,4 @@
-// Stage 1: Visual Notes (Teacher Mode) — Color-coded visual breakdown boxes, Mental Trigger, Common Trap, When NOT to use
+// Stage 1: Visual Trick Cards (Teacher Mode) — Color-coded breakdown boxes, Mental Trigger, Common Trap, When NOT to use
 
 import { NOTES_DATA } from '../curriculum.js';
 
@@ -6,6 +6,10 @@ export function escapeHtml(str) {
   return String(str ?? '').replace(/[&<>"']/g, (m) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[m]));
+}
+
+function formatRichText(str) {
+  return escapeHtml(str).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
 }
 
 const TONE_MAP = {
@@ -36,35 +40,35 @@ export function renderVisualBoxesHtml(boxes = []) {
   `;
 }
 
-export function renderNotesView(container, { module, isRead, onToggleRead, onNextStage }) {
+export function renderNotesView(container, { module, isRead, onToggleRead, onNextStage, hideFooter = false }) {
   const data = NOTES_DATA[module.id];
   if (!data) return;
 
   container.innerHTML = `
-    <div class="space-y-5 fade-in">
+    <div class="space-y-4 fade-in">
       <!-- Trigger & Trap Callouts -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="rounded-2xl p-4 sm:p-5 bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30">
           <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 mb-1.5">
             <span>⚡</span> Mental Trigger — When to Use
           </div>
-          <p class="text-sm text-slate-800 dark:text-slate-100 leading-relaxed">${escapeHtml(data.trigger)}</p>
+          <p class="text-sm text-slate-800 dark:text-slate-100 leading-relaxed">${formatRichText(data.trigger)}</p>
         </div>
         <div class="rounded-2xl p-4 sm:p-5 bg-rose-50/80 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30">
           <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-300 mb-1.5">
             <span>⚠️</span> Common Exam Trap
           </div>
-          <p class="text-sm text-slate-800 dark:text-slate-100 leading-relaxed">${escapeHtml(data.trap).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</p>
+          <p class="text-sm text-slate-800 dark:text-slate-100 leading-relaxed">${formatRichText(data.trap)}</p>
         </div>
       </div>
 
-      <!-- Visual Breakdown Cards -->
-      <div class="space-y-4">
+      <!-- Visual Trick Breakdown Cards -->
+      <div class="space-y-3.5">
         ${data.patterns.map((p, idx) => `
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3.5">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-lg bg-slate-900 dark:bg-amber-400 text-white dark:text-slate-950 text-xs font-black flex items-center justify-center">${idx + 1}</span>
+                <span class="w-6 h-6 rounded-lg bg-slate-900 dark:bg-amber-400 text-white dark:text-slate-950 text-xs font-black flex items-center justify-center shrink-0">${idx + 1}</span>
                 <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">${escapeHtml(p.title)}</h3>
               </div>
               <span class="inline-flex px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-xs sm:text-sm font-bold text-slate-800 dark:text-amber-300">${escapeHtml(p.equation)}</span>
@@ -82,19 +86,26 @@ export function renderNotesView(container, { module, isRead, onToggleRead, onNex
         <span class="text-lg leading-none mt-0.5">🛑</span>
         <div>
           <p class="text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">When NOT to Use This Shortcut</p>
-          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 mt-0.5 leading-relaxed">${escapeHtml(data.whenNot).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</p>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 mt-0.5 leading-relaxed">${formatRichText(data.whenNot)}</p>
         </div>
       </div>
 
-      <!-- Footer Action Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-        <button type="button" id="notes-mark-read-btn" class="px-4 py-2.5 rounded-xl text-sm font-bold border transition cursor-pointer ${isRead ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-400'}">
-          ${isRead ? '✓ Visual Notes Completed' : 'Mark Visual Notes Read'}
-        </button>
-        <button type="button" id="notes-next-stage-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">
-          Next: Worked Examples →
-        </button>
-      </div>
+      ${hideFooter ? `
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <button type="button" id="notes-mark-read-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${isRead ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-400'}">
+            ${isRead ? '✓ Tricks Read' : 'Mark Trick Cards Read'}
+          </button>
+        </div>
+      ` : `
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button type="button" id="notes-mark-read-btn" class="px-4 py-2.5 rounded-xl text-sm font-bold border transition cursor-pointer ${isRead ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-400'}">
+            ${isRead ? '✓ Tricks Read' : 'Mark Trick Cards Read'}
+          </button>
+          <button type="button" id="notes-next-stage-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+            Start Unlimited Practice →
+          </button>
+        </div>
+      `}
     </div>
   `;
 

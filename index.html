@@ -262,9 +262,12 @@
               🔥
             </div>
           </div>
-          <div class="mt-5 flex items-center justify-between gap-3">
-            <button id="attendance-btn" onclick="toggleTodayAttendance()" class="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-50 transition shadow-sm flex items-center justify-center gap-2">
+          <div class="mt-5 flex items-center gap-2">
+            <button id="attendance-btn" onclick="toggleTodayAttendance()" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-50 transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
               <span id="attendance-btn-text">Mark Today Present</span>
+            </button>
+            <button type="button" onclick="resetStreak()" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition shrink-0 cursor-pointer" title="Reset streak & attendance to 0">
+              Reset
             </button>
           </div>
         </div>
@@ -1808,6 +1811,40 @@
       }
     };
 
+    window.resetStreak = () => {
+      const dates = Object.keys(state.attendance);
+      if (dates.length === 0) {
+        showToast('Streak is already 0!', 'info');
+        return;
+      }
+      askConfirm(
+        'Reset Study Streak',
+        `This will clear all ${dates.length} saved present day(s) and reset your streak to 0. Continue?`,
+        async () => {
+          const prevDates = [...dates];
+          state.attendance = {};
+          persistCurrentState();
+          renderDashboard();
+
+          if (state.user && db) {
+            try {
+              for (const dt of prevDates) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'users', state.userId, 'attendance', dt));
+              }
+              showToast('Streak & attendance reset to 0!', 'success');
+            } catch (e) {
+              const msg = explainFirebaseError(e);
+              setAuthError(msg);
+              setSyncStatus('err', 'Sync Error');
+              showToast('Failed to reset streak in cloud', 'error');
+            }
+          } else {
+            showToast('Streak reset to 0 (local).', 'success');
+          }
+        }
+      );
+    };
+
     // ==================== RENDER DASHBOARD ====================
     function getHoursForDate(dateStr) {
       const dayMap = state.weeklyChecklist[dateStr] || {};
@@ -1839,10 +1876,10 @@
       const btnText = document.getElementById('attendance-btn-text');
       if (state.attendance[t]) {
         btnText.textContent = '✓ Present Today (Undo)';
-        btn.className = 'w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-emerald-400 text-slate-900 hover:bg-emerald-300 transition shadow-sm flex items-center justify-center gap-2';
+        btn.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold bg-emerald-400 text-slate-900 hover:bg-emerald-300 transition shadow-sm flex items-center justify-center gap-2 cursor-pointer';
       } else {
         btnText.textContent = 'Mark Today Present';
-        btn.className = 'w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-50 transition shadow-sm flex items-center justify-center gap-2';
+        btn.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-50 transition shadow-sm flex items-center justify-center gap-2 cursor-pointer';
       }
 
       // Today's Hours

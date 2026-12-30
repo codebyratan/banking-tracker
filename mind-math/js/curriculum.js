@@ -21,11 +21,11 @@ export const MODULES = [
   },
   {
     id: 'elimination',
-    shortName: 'Unit, DS & mod 11',
-    name: 'Unit Digit, Digital Sum & Casting Out 11s',
+    shortName: 'Last Digit & DS',
+    name: 'Last Digit, Digit Sum & 11-Check (Option Killer)',
     badge: 'Module 03',
     accent: 'amber',
-    subtitle: 'Kill 4 out of 5 exact integer options using mod 10 → mod 9 → mod 11 (1-in-99 accuracy).'
+    subtitle: 'Bina poora multiply kiye 5 options me se 4 galat options turant hatao — simple step-by-step!'
   },
   {
     id: 'division',
@@ -141,47 +141,47 @@ export const NOTES_DATA = {
   },
 
   elimination: {
-    trigger: 'Use on **EXACT** integer Simplification questions (+, −, ×, squares ≤50², cubes ≤30³) with 5 options — kills 4 options fast without full calculation.',
-    trap: 'Digital Sum (mod 9) treats **9 and 0 identically** and misses **swapped digits** (47 vs 74). Always run **Unit Digit (mod 10) FIRST**, then **mod 9**, and if two still tie, **Casting Out 11s (mod 11)**!',
+    trigger: 'Use on **EXACT** integer questions (+, −, ×, squares ≤50², cubes ≤30³) with 5 options — bina poora calculation kiye 4 galat options cut ho jaate hain!',
+    trap: 'Digit Sum **9 aur 0 ko same** maanta hai aur **ulta-pulta digits** (47 vs 74) nahi pakadta. Isliye hamesha **Step 1: Last Digit** pehle lagao, phir **Step 2: Digit Sum**. Agar phir bhi 2 options tie hon, tabhi **Step 3: 11-Check** lagao!',
     patterns: [
       {
-        title: 'Filter 1: Unit Digit (mod 10)',
+        title: 'Step 1: Last Digit Check (sirf aakhri digit multiply/add karo)',
         equation: '347 × 28 + 419 × 13',
         boxes: [
-          { label: '7 × 8 = 56', value: 'Ends 6', tone: 'amber' },
+          { label: '7 × 8 = 56', value: 'End 6', tone: 'amber' },
           { op: '+' },
-          { label: '9 × 3 = 27', value: 'Ends 7', tone: 'sky' },
+          { label: '9 × 3 = 27', value: 'End 7', tone: 'sky' },
           { op: '→' },
           { label: '6 + 7 = 13', value: 'Ends in 3', tone: 'emerald' }
         ],
-        tip: 'Instant 2-second cut — usually knocks out 3 out of 5 options!'
+        tip: '2 second me jo options 3 par khatam nahi hote unko seedha cross out kar do!'
       },
       {
-        title: 'Filter 2: Digital Sum (mod 9)',
-        equation: 'DS(347×28 + 419×13)',
+        title: 'Step 2: Digit Sum (saare digits jodo jab tak 1 digit na bache)',
+        equation: '347(5)×28(1) + 419(5)×13(4)',
         boxes: [
-          { label: 'DS: 5 × 1', value: '5', tone: 'violet' },
+          { label: '5 × 1', value: '5', tone: 'violet' },
           { op: '+' },
-          { label: 'DS: 5 × 4 = 20', value: '2', tone: 'indigo' },
+          { label: '5 × 4 = 20 → 2+0', value: '2', tone: 'indigo' },
           { op: '→' },
-          { label: 'Total DS', value: '7', tone: 'emerald' }
+          { label: 'Target Sum', value: '7', tone: 'emerald' }
         ],
-        tip: 'If subtraction gives negative DS (e.g., −4), add 9 → +5. Always drop 9s as you scan digits!'
+        tip: 'Shortcut: 9 dikhe to skip kar do (419 → 4+1 = 5). Subtraction me answer negative aaye (jaise −4) to +9 add karo → +5!'
       },
       {
-        title: 'Filter 3: Casting Out 11s (mod 11) [Benjamin Ch.6]',
-        equation: '15,163  (alternate right-to-left: + − + − +)',
+        title: 'Step 3: 11-Check Backup (sirf tie-breaker ke liye!)',
+        equation: '15,163  (right side se + − + − +)',
         boxes: [
-          { label: 'Odd pos (R→L)', value: '3 + 1 + 1 = 5', tone: 'indigo' },
+          { label: '3 + 1 + 1', value: '5', tone: 'indigo' },
           { op: '−' },
-          { label: 'Even pos (R→L)', value: '6 + 5 = 11', tone: 'rose' },
+          { label: '6 + 5', value: '11', tone: 'rose' },
           { op: '→' },
-          { label: '−6 + 11', value: 'mod 11 = 5', tone: 'emerald' }
+          { label: '−6 (+11 karo)', value: 'Remainder 5', tone: 'emerald' }
         ],
-        tip: 'Pairing mod 9 + mod 11 catches swapped digits AND cuts false-match odds to just 1 in 99!'
+        tip: '11-Check ka matlab bas "11 se divide karne par kitna bacha". Digit Sum + 11-Check sath lagao to galat match ka chance sirf 1 in 99!'
       }
     ],
-    whenNot: 'NEVER use Digital Sum or mod 11 on **Approximation**, **Decimals with rounding**, or **Division** (unless denominator is coprime to 9/11 and exact).'
+    whenNot: 'NEVER use Digit Sum or 11-Check on **Approximation**, **rounded decimals**, or **Division** questions.'
   },
 
   division: {
@@ -437,36 +437,36 @@ export const WORKED_EXAMPLES = {
 
   elimination: [
     {
-      title: 'Pre Concept 1: Unit Digit + DS + mod 11 Triple Check',
-      equation: '347 × 28 + 419 × 13 = ?',
-      answer: '15,163 (Unit 3, DS 7, mod11 5)',
+      title: 'Pre Concept 1: 5 Options me se Sahi Option Pakdo!',
+      equation: '347 × 28 + 419 × 13 = ?   [Options: 15,163 | 15,147 | 15,183 | 15,129 | 15,191]',
+      answer: '15,163  (Last digit 3, Digit Sum 7)',
       steps: [
-        'Unit digit: (7×8) + (9×3) → 6 + 7 = 13 → ends in 3.',
-        'Digital Sum (mod 9): (5×1) + (5×4) = 5 + 20 → 5 + 2 = 7.',
-        'Tie-breaker mod 11: 347≡6, 28≡6 → 36≡3. 419≡1, 13≡2 → 2. Total = 3+2 = 5.',
-        'Verify 15,163: unit 3 ✅, DS 1+5+1+6+3=16→7 ✅, mod11 (3+1+1)−(6+5)=−6≡5 ✅!'
+        'Step 1 — Last Digit check: (7×8 = 56 → end 6) + (9×3 = 27 → end 7) = 13 → end me 3 aana chahiye! (15,147 · 15,129 · 15,191 turant bahar! Sirf 15,163 aur 15,183 bache.)',
+        'Step 2 — Digit Sum (sab digits jodkar 1 digit banao): 347 → 3+4+7=14 → 5; 28 → 2+8=10 → 1; (5×1 = 5). 419 → 4+1 (skip 9) = 5; 13 → 1+3 = 4; (5×4 = 20 → 2+0 = 2). Total = 5 + 2 = 7!',
+        'Check bache hue 2 options: 15,163 → 1+5+1+6+3 = 16 → 7 ✅ | 15,183 → 1+5+1+8+3 = 18 → 9 ❌. Answer mil gaya: 15,163!',
+        'Bonus 11-Check (sirf tie hone par backup): 347 → (7+3)−4 = 6, 28 → 8−2 = 6 (6×6=36, 36−33 = 3). 419 → (9+4)−1 = 12−11 = 1, 13 → 3−1 = 2 (1×2 = 2). Total = 3+2 = 5. Check 15,163: (3+1+1)−(6+5) = −6 → +11 = 5 ✅!'
       ]
     },
     {
-      title: 'Pre Concept 2: Negative Digital Sum Normalization',
+      title: 'Pre Concept 2: Subtraction me Negative Digit Sum aaye to +9!',
       equation: '854 × 16 − 239 × 24 = ?',
-      answer: '7,928 (Unit 8, DS 8)',
+      answer: '7,928  (Last digit 8, Digit Sum 8)',
       steps: [
-        'Unit digit: (4×6) − (9×4) → 4 − 6 → borrow 10 → ends in 8.',
-        'DS: (8×7) − (5×6) = 56 − 30 → 2 − 3 = −1.',
-        'Normalize negative DS by adding 9: −1 + 9 = 8!',
-        'Check 7,928: ends 8, DS = 7+9+2+8 = 26 → 8 ✅.'
+        'Last Digit: (4×6 = 24 → end 4) − (9×4 = 36 → end 6). Chhote se bada ghatega to 10 borrow lo → 14 − 6 = 8!',
+        'Digit Sum: 854 (8+5+4=17→8) × 16 (1+6=7) = 56 → 5+6=11 → 2.',
+        '239 (skip 9: 2+3=5) × 24 (2+4=6) = 30 → 3+0 = 3.',
+        'Subtract: 2 − 3 = −1. Negative aaya to +9 add karo → −1 + 9 = 8! Check 7,928: ends in 8, sum 7+9+2+8 = 26 → 8 ✅.'
       ]
     },
     {
       title: 'Mains Concept 3: Squares (≤50²) + Multiplication',
       equation: '47² + 34² − 19 × 42 = ?',
-      answer: '2,567 (Unit 7, DS 2)',
+      answer: '2,567  (Last digit 7, Digit Sum 2)',
       steps: [
-        'Unit digit: 7²(=9) + 4²(=6) − (9×2=8) → 9 + 6 − 8 = 7.',
-        'DS: 47→2²=4; 34→7²=49→4; 19×42→1×6=6.',
-        'Total DS = 4 + 4 − 6 = 2.',
-        'Verify 2,567: ends 7, DS = 2+5+6+7 = 20 → 2 ✅.'
+        'Last Digit: 7² (49 → end 9) + 4² (16 → end 6) − (9×2 = 18 → end 8) → 9 + 6 − 8 = 7!',
+        'Digit Sum: 47 (4+7=11→2) ka square 2² = 4; 34 (3+4=7) ka square 7² = 49 → 4.',
+        '19 (skip 9 → 1) × 42 (4+2 = 6) = 6.',
+        'Total Digit Sum = 4 + 4 − 6 = 2. Check 2,567: ends in 7, sum 2+5+6+7 = 20 → 2 ✅.'
       ]
     }
   ],
@@ -645,7 +645,7 @@ export const CHEAT_DRAWER_DATA = {
     { name: 'Near-50 Square (≤50²)', rule: '(25 − d) | d²  (43² → 18 | 49 = 1849)' },
     { name: 'Even Gap / Consecutive', rule: '(m−d)(m+d) = m²−d²  ·  n(n+1) = n²+n' },
     { name: '2-Sec Cube Root (≤30³)', rule: 'Drop last 3 digits → cube range; swap 2↔8, 3↔7 only!' },
-    { name: 'Casting Out 11s (mod 11)', rule: 'Alt sum R→L (+ − + −). Pair with mod 9 → 1/99 miss rate!' },
+    { name: '11-Check (Backup Tie-Breaker)', rule: 'Right se + − + − karo; negative aaye to +11 add karo (15,163 → 5−11 = −6 → +11 = 5)' },
     { name: 'Divisor Ends in 5 / 25 / 75', rule: '÷x5 → double both & ÷10  ·  ÷25 → ×4/100  ·  ÷75 → ×4/300' },
     { name: '×5 / ×25 / ×125', rule: '×5 = ÷2×10  ·  ×25 = ÷4×100  ·  ×125 = ÷8×1000 (2-dig base!)' }
   ]

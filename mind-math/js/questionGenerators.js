@@ -504,9 +504,9 @@ function genApproxQuestion(difficulty) {
   };
 }
 
-// ==================== MODULE 03: UNIT DIGIT, DIGITAL SUM & MOD 11 ====================
+// ==================== MODULE 03: LAST DIGIT, DIGIT SUM & 11-CHECK ====================
 // Exact integers ONLY, × max 3×2 (NO 3×3), +/− max 4-digit, squares ≤ 50², cubes ≤ 30³
-// Guaranteed UNIQUE correct option under (Unit Digit, Digital Sum)
+// Guaranteed UNIQUE correct option under (Last Digit, Digit Sum)
 function genEliminationQuestion(difficulty) {
   let expr = '';
   let ans = 0;
@@ -524,10 +524,11 @@ function genEliminationQuestion(difficulty) {
     expr = `${a} × ${b} + ${c} × ${d} = ?`;
     const u1 = ((a % 10) * (b % 10)) % 10;
     const u2 = ((c % 10) * (d % 10)) % 10;
-    uStep = `(${a % 10}×${b % 10}) + (${c % 10}×${d % 10}) → ${u1} + ${u2} → ends in ${(u1 + u2) % 10}`;
-    const ds1 = digitalSum(digitalSum(a) * digitalSum(b));
-    const ds2 = digitalSum(digitalSum(c) * digitalSum(d));
-    dsStep = `DS: (${digitalSum(a)}×${digitalSum(b)}) + (${digitalSum(c)}×${digitalSum(d)}) = ${ds1} + ${ds2} → DS ${digitalSum(ans)}`;
+    uStep = `(${a % 10}×${b % 10} → end ${u1}) + (${c % 10}×${d % 10} → end ${u2}) → ends in ${(u1 + u2) % 10}`;
+    const da = digitalSum(a), db = digitalSum(b), dc = digitalSum(c), dd = digitalSum(d);
+    const ds1 = digitalSum(da * db);
+    const ds2 = digitalSum(dc * dd);
+    dsStep = `${a}(${da})×${b}(${db}) = ${da * db}→${ds1}  +  ${c}(${dc})×${d}(${dd}) = ${dc * dd}→${ds2}  ⇒  Digit Sum = ${digitalSum(ans)}`;
   } else if (opMode === 'sub') {
     const a = randInt(320, difficulty === 'mains' ? 890 : 650);
     const b = randInt(18, difficulty === 'mains' ? 49 : 36); // 3×2 max!
@@ -538,11 +539,12 @@ function genEliminationQuestion(difficulty) {
     expr = `${a} × ${b} − ${c} × ${d} = ?`;
     const u1 = ((a % 10) * (b % 10)) % 10;
     const u2 = ((c % 10) * (d % 10)) % 10;
-    uStep = `${u1} − ${u2} → ends in ${((u1 - u2) % 10 + 10) % 10}`;
-    const ds1 = digitalSum(digitalSum(a) * digitalSum(b));
-    const ds2 = digitalSum(digitalSum(c) * digitalSum(d));
+    uStep = `end ${u1} − end ${u2}${u1 < u2 ? ` (borrow 10: ${u1 + 10}−${u2})` : ''} → ends in ${((u1 - u2) % 10 + 10) % 10}`;
+    const da = digitalSum(a), db = digitalSum(b), dc = digitalSum(c), dd = digitalSum(d);
+    const ds1 = digitalSum(da * db);
+    const ds2 = digitalSum(dc * dd);
     const rawDs = ds1 - ds2;
-    dsStep = `DS: ${ds1} − ${ds2} = ${rawDs}${rawDs <= 0 ? ' (+9)' : ''} → DS ${digitalSum(ans)}`;
+    dsStep = `${ds1} − ${ds2} = ${rawDs}${rawDs <= 0 ? ' (negative/0 hai to +9 karo)' : ''} ⇒ Digit Sum = ${digitalSum(ans)}`;
   } else if (opMode === 'sqCombo') {
     const a = randInt(21, 50); // STRICTLY ≤ 50!
     const b = randInt(13, 49); // STRICTLY ≤ 50!
@@ -555,12 +557,14 @@ function genEliminationQuestion(difficulty) {
     const u2 = ((b % 10) ** 2) % 10;
     const u3 = ((c % 10) * (d % 10)) % 10;
     uStep = `${u1} + ${u2} − ${u3} → ends in ${((u1 + u2 - u3) % 10 + 10) % 10}`;
-    const ds1 = digitalSum(digitalSum(a) ** 2);
-    const ds2 = digitalSum(digitalSum(b) ** 2);
-    const ds3 = digitalSum(digitalSum(c) * digitalSum(d));
-    dsStep = `DS: ${ds1} + ${ds2} − ${ds3} → DS ${digitalSum(ans)}`;
+    const da = digitalSum(a), db = digitalSum(b), dc = digitalSum(c), dd = digitalSum(d);
+    const ds1 = digitalSum(da ** 2);
+    const ds2 = digitalSum(db ** 2);
+    const ds3 = digitalSum(dc * dd);
+    const rawDs = ds1 + ds2 - ds3;
+    dsStep = `${da}²(→${ds1}) + ${db}²(→${ds2}) − (${dc}×${dd}→${ds3}) = ${rawDs}${rawDs <= 0 ? ' (+9 karo)' : ''} ⇒ Digit Sum = ${digitalSum(ans)}`;
   } else {
-    // Mains 4-term exact chain: (3×2) + (2×2) + sq(≤50) - add4
+    // Mains 4-term exact chain: (3×2) + sq(≤50) + cb(≤30) - add4
     const a = randInt(150, 480);
     const b = randInt(14, 46); // 3×2
     const c = randInt(21, 49); // sq ≤ 50
@@ -578,7 +582,8 @@ function genEliminationQuestion(difficulty) {
     const ds2 = digitalSum(digitalSum(c) ** 2);
     const ds3 = digitalSum(digitalSum(d) ** 3);
     const ds4 = digitalSum(e);
-    dsStep = `DS: ${ds1} + ${ds2} + ${ds3} − ${ds4} → DS ${digitalSum(ans)}`;
+    const rawDs = ds1 + ds2 + ds3 - ds4;
+    dsStep = `${ds1} + ${ds2} + ${ds3} − ${ds4} = ${rawDs}${rawDs <= 0 ? ' (+9 karo)' : ''} ⇒ Digit Sum = ${digitalSum(ans)}`;
   }
 
   const ansUnit = ((ans % 10) + 10) % 10;
@@ -588,7 +593,7 @@ function genEliminationQuestion(difficulty) {
   const distractors = [];
   const usedVals = new Set([ans]);
 
-  // 2 distractors with SAME unit digit but DIFFERENT digital sum (forces mod 9!)
+  // 2 distractors with SAME last digit but DIFFERENT digit sum (forces Digit Sum check!)
   for (const off of shuffle([10, -10, 20, -20, 30, -30, 40, -40, 50, -50, 100, -100, 110, -110])) {
     if (distractors.length >= 2) break;
     const c = ans + off;
@@ -598,7 +603,7 @@ function genEliminationQuestion(difficulty) {
     }
   }
 
-  // 2 distractors with DIFFERENT unit digit
+  // 2 distractors with DIFFERENT last digit
   for (const off of shuffle([2, -2, 3, -3, 4, -4, 6, -6, 12, -12, 14, -14, 18, -18, 22, -22])) {
     if (distractors.length >= 4) break;
     const c = ans + off;
@@ -625,30 +630,30 @@ function genEliminationQuestion(difficulty) {
     moduleId: 'elimination',
     difficulty,
     prompt: expr,
-    tag: opMode === 'longChain' ? 'Mains mod 9/11' : 'Unit + DS',
+    tag: opMode === 'longChain' ? 'Mains Option Kill' : 'Last Digit + DS',
     hints: [
-      `Do NOT compute fully! Check Unit Digit (mod 10) first.`,
-      `${uStep}. Cross out every option not ending in ${ansUnit}.`,
-      `Now apply Digital Sum (mod 9): target DS = ${ansDS} (bonus mod 11 = ${ansM11}).`
+      `Poora multiply mat karo! Pehle sirf Last Digit (aakhri digit) check karo.`,
+      `Last Digit: ${uStep}. Jo options ${ansUnit} par khatam nahi hote unhe cross (×) kar do.`,
+      `Bache hue options me Digit Sum (sab digits jodkar 1 digit) check karo: target = ${ansDS}!`
     ],
     shortcutSteps: [
-      `Step 1 (Unit Digit): ${uStep}.`,
-      `Step 2 (Digital Sum): ${dsStep}.`,
-      `Bonus Check (Casting Out 11s): alt sum R→L gives mod 11 = ${ansM11}.`,
-      `Only ${fmtNum(ans)} matches (Unit ${ansUnit}, DS ${ansDS})!`
+      `Step 1 (Last Digit): ${uStep}.`,
+      `Step 2 (Digit Sum): ${dsStep}.`,
+      `Bonus (11-Check backup): 11 se divide karne par remainder ${ansM11} aata hai.`,
+      `Sirf ${fmtNum(ans)} dono match karta hai (Last digit ${ansUnit}, Digit Sum ${ansDS})!`
     ],
     visualBoxes: [
-      { label: 'Unit Digit', value: `Ends ${ansUnit}`, tone: 'amber' },
+      { label: 'Last Digit', value: `End ${ansUnit}`, tone: 'amber' },
       { op: '→' },
-      { label: 'Digital Sum', value: `DS = ${ansDS}`, tone: 'violet' },
+      { label: 'Digit Sum', value: String(ansDS), tone: 'violet' },
       { op: '→' },
-      { label: 'mod 11', value: String(ansM11), tone: 'sky' },
+      { label: '11-Check', value: `Rem ${ansM11}`, tone: 'sky' },
       { op: '→' },
-      { label: 'Match', value: fmtNum(ans), tone: 'emerald' }
+      { label: 'Sahi Option', value: fmtNum(ans), tone: 'emerald' }
     ],
     options: rawOptions.map((o, i) => ({ key: keys[i], label: fmtNum(o.value), value: o.value })),
     correctKey: keys[rawOptions.findIndex(o => o.isCorrect)],
-    answerDisplay: `${fmtNum(ans)} (U:${ansUnit}, DS:${ansDS}, m11:${ansM11})`
+    answerDisplay: `${fmtNum(ans)} (Last digit ${ansUnit}, Digit Sum ${ansDS})`
   };
 }
 
